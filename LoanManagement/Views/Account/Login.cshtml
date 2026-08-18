@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Customer Login - Loan Portal";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="row g-0">
+            <!-- Sidebar / Branding Banner -->
+            <div class="col-lg-5 auth-sidebar d-none d-lg-flex">
+                <div>
+                    <div class="brand-logo mb-4">
+                        <i class="bi bi-shield-lock-fill"></i> Lendify<span>Portal</span>
+                    </div>
+                    <h3 class="fw-bold mb-3">Welcome Back to Your Loan Dashboard</h3>
+                    <p class="text-white-50 mb-4">
+                        Manage active EMIs, request top-up loans, view repayment statements, and download loan clearance certificates.
+                    </p>
+
+                    <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-bell-fill fs-3 text-emerald"></i>
+                            <div>
+                                <div class="fw-bold">Instant EMI Reminder Alert</div>
+                                <small class="text-white-50">Never miss a payment with auto-debit alerts.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small text-white-50">
+                    Need help logging in? Contact Support at <strong class="text-emerald">1800-200-LEND</strong>
+                </div>
+            </div>
+
+            <!-- Login Form Area -->
+            <div class="col-lg-7 auth-form-container">
+                <div class="mb-4">
+                    <h2 class="auth-title">Customer Sign In</h2>
+                    <p class="text-muted">Access your personalized loan account & credit score</p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    <div class="form-floating mb-3">
+                        <input type="email" name="email" class="form-control" id="loginEmail" placeholder="name@example.com" required />
+                        <label for="loginEmail"><i class="bi bi-envelope me-2 text-muted"></i> Registered Email</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" name="password" class="form-control" id="loginPassword" placeholder="Password" required />
+                        <label for="loginPassword"><i class="bi bi-lock me-2 text-muted"></i> Account Password</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+                            <label class="form-check-label small text-muted" for="rememberMe">
+                                Remember Session
+                            </label>
+                        </div>
+                        <a href="#" class="small text-emerald text-decoration-none fw-semibold" onclick="alert('Please contact your loan branch manager or reset password via registered email.'); return false;">
+                            Forgot Password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn btn-emerald w-100 py-3 mb-4 fs-6">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Access Loan Portal
+                    </button>
+
+                    <div class="text-center text-muted">
+                        Don't have an active loan account? 
+                        <a asp-controller="Account" asp-action="Register" class="text-emerald fw-bold text-decoration-none ms-1">
+                            Apply & Register <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,291 @@
+@model List<LoanManagement.Models.LoanType>
+@{
+    ViewData["Title"] = "Manage Loan Types";
+    Layout = "_AdminLayout";
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-bank2 me-1"></i> Loan Product Portfolio Engine
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Manage Loan Types</h2>
+        <p class="text-muted mb-0">Configure loan products, interest rates, borrowing limits, tenure rules, and processing fees.</p>
+    </div>
+    <div>
+        <a asp-controller="LoanType" asp-action="Create" class="btn btn-emerald px-4 py-2 font-semibold shadow-sm">
+            <i class="bi bi-plus-circle-fill me-2"></i> Add New Loan Type
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stat Cards Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Total Loan Types</div>
+            <div class="fs-3 fw-800 text-dark">@(Model != null ? Model.Count : 0)</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Active Products</div>
+            <div class="fs-3 fw-800 text-emerald">@(Model != null ? Model.Count(t => t.IsActive) : 0)</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Inactive Products</div>
+            <div class="fs-3 fw-800 text-secondary">@(Model != null ? Model.Count(t => !t.IsActive) : 0)</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Lowest Rate</div>
+            <div class="fs-3 fw-800 text-primary">@(Model != null && Model.Any() ? Model.Min(t => t.InterestRate).ToString("0.##") + "%" : "N/A")</div>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filter Card -->
+<div class="card card-admin-custom border-0 shadow-sm mb-4">
+    <div class="card-body p-3 bg-white">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="filterLoanTypeInput" class="form-control bg-light border-start-0" placeholder="Instant search by product name, rate, or description...">
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="badge bg-light text-dark border px-3 py-2" id="recordCounter">
+                    Total Products: @(Model != null ? Model.Count : 0)
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loan Types Table Card -->
+<div class="card card-admin-custom border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars text-emerald me-2"></i> All Configured Loan Products</h5>
+        <a asp-controller="LoanType" asp-action="Create" class="btn btn-outline-emerald btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i> Add Loan Type
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-custom-admin align-middle mb-0" id="loanTypeTable">
+                <thead>
+                    <tr>
+                        <th>Loan Product</th>
+                        <th>Interest Rate</th>
+                        <th>Borrowing Range</th>
+                        <th>Max Tenure</th>
+                        <th>Processing Fee</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th class="text-end" style="min-width: 240px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="loantype-row">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-table-user bg-emerald-light text-emerald fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <i class="bi bi-cash-coin fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark loantype-name">@item.LoanTypeName</div>
+                                            <small class="text-muted" style="font-size: 0.75rem;">ID: #LNT-@item.LoanTypeId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 fs-6">
+                                        <i class="bi bi-percent me-1"></i>@item.InterestRate.ToString("0.##")% p.a.
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">₹@item.MinAmount.ToString("N0") - ₹@item.MaxAmount.ToString("N0")</div>
+                                    <small class="text-muted">Min & Max limits</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-calendar3 me-1 text-muted"></i>@item.MaxTenure Months
+                                        @if (item.MaxTenure >= 12)
+                                        {
+                                            <span class="text-muted ms-1">(@(item.MaxTenure / 12) Yrs)</span>
+                                        }
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.ProcessingFee.HasValue && item.ProcessingFee.Value > 0)
+                                    {
+                                        <span class="fw-semibold text-dark">₹@item.ProcessingFee.Value.ToString("N0")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-success border"><i class="bi bi-check-lg me-1"></i> Free (₹0)</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-status bg-secondary-subtle text-secondary"><i class="bi bi-pause-circle me-1"></i> Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@item.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end">
+                                    <div class="d-flex align-items-center justify-content-end gap-1">
+                                        <!-- Quick Info Modal Trigger -->
+                                        <button type="button" class="btn btn-outline-info btn-sm px-2 py-1" 
+                                                data-bs-toggle="modal" data-bs-target="#detailModal-@item.LoanTypeId" title="View Details">
+                                            <i class="bi bi-eye"></i> Details
+                                        </button>
+
+                                        <!-- Edit Action -->
+                                        <a asp-controller="LoanType" asp-action="Edit" asp-route-id="@item.LoanTypeId" 
+                                           class="btn btn-outline-primary btn-sm px-2 py-1" title="Edit Loan Type">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+
+                                        <!-- Activate / Deactivate Toggle -->
+                                        <form asp-controller="LoanType" asp-action="ToggleStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.LoanTypeId" />
+                                            <button type="submit" class="btn btn-sm px-2 py-1 @(item.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(item.IsActive ? "Deactivate Product" : "Activate Product")">
+                                                <i class="bi @(item.IsActive ? "bi-pause-fill" : "bi-play-fill")"></i>
+                                                @(item.IsActive ? "Deactivate" : "Activate")
+                                            </button>
+                                        </form>
+
+                                        <!-- Delete Action -->
+                                        <form asp-controller="LoanType" asp-action="Delete" method="post" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete loan type &quot;@item.LoanTypeName&quot; (#LNT-@item.LoanTypeId)?');">
+                                            <input type="hidden" name="id" value="@item.LoanTypeId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Delete Loan Type">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Quick Info Modal -->
+                                    <div class="modal fade text-start" id="detailModal-@item.LoanTypeId" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow">
+                                                <div class="modal-header bg-light">
+                                                    <h5 class="modal-title fw-bold text-dark">
+                                                        <i class="bi bi-bank2 text-emerald me-2"></i> @item.LoanTypeName Details
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body p-4">
+                                                    <div class="row g-3">
+                                                        <div class="col-6">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Interest Rate</div>
+                                                            <div class="fs-5 fw-bold text-emerald">@item.InterestRate.ToString("0.##")% p.a.</div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Max Tenure</div>
+                                                            <div class="fs-5 fw-bold text-dark">@item.MaxTenure Months</div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Minimum Amount</div>
+                                                            <div class="fs-6 fw-bold text-dark">₹@item.MinAmount.ToString("N0")</div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Maximum Amount</div>
+                                                            <div class="fs-6 fw-bold text-dark">₹@item.MaxAmount.ToString("N0")</div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Processing Fee</div>
+                                                            <div class="fs-6 fw-bold text-dark">@(item.ProcessingFee.HasValue ? "₹" + item.ProcessingFee.Value.ToString("N0") : "None (₹0)")</div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Status</div>
+                                                            <div>
+                                                                @if (item.IsActive)
+                                                                {
+                                                                    <span class="badge bg-success-subtle text-success border px-2 py-1">Active</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Inactive</span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-12 border-top pt-3">
+                                                            <div class="text-muted small text-uppercase fw-semibold">Description</div>
+                                                            <p class="text-dark mb-0 mt-1">@(!string.IsNullOrEmpty(item.Description) ? item.Description : "No description provided.")</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer bg-light py-2">
+                                                    <a asp-controller="LoanType" asp-action="Edit" asp-route-id="@item.LoanTypeId" class="btn btn-emerald btn-sm px-3">
+                                                        <i class="bi bi-pencil-square me-1"></i> Edit This Loan Type
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <div class="py-4">
+                                    <i class="bi bi-inbox text-muted display-4 d-block mb-3"></i>
+                                    <h5 class="fw-bold text-dark">No Loan Types Found</h5>
+                                    <p class="text-muted mb-3">Get started by creating your first loan product configuration.</p>
+                                    <a asp-controller="LoanType" asp-action="Create" class="btn btn-emerald px-4">
+                                        <i class="bi bi-plus-circle me-1"></i> Add Loan Type
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('filterLoanTypeInput')?.addEventListener('keyup', function () {
+            const filter = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#loanTypeTable tbody tr.loantype-row');
+            let count = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(filter)) {
+                    row.style.display = '';
+                    count++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const counter = document.getElementById('recordCounter');
+            if (counter) {
+                counter.textContent = 'Visible Products: ' + count;
+            }
+        });
+    </script>
+}

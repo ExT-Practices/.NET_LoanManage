@@ -1,0 +1,152 @@
+@model LoanManagement.Models.LoanType
+@{
+    ViewData["Title"] = "Add New Loan Type";
+    Layout = "_AdminLayout";
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-plus-circle-fill me-1"></i> Product Configuration Engine
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Add New Loan Type</h2>
+        <p class="text-muted mb-0">Define loan terms, interest rates, borrowing boundaries, max tenure, and processing fees.</p>
+    </div>
+    <div>
+        <a asp-controller="LoanType" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Loan Types
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card card-admin-custom border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-bank2 text-emerald me-2"></i> Loan Product Specification Form
+                </h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <form asp-controller="LoanType" asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4" role="alert"></div>
+
+                    <div class="row g-3">
+                        <!-- Loan Type Name -->
+                        <div class="col-md-6">
+                            <label asp-for="LoanTypeName" class="form-label font-semibold text-dark">
+                                Loan Product Name <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-tag text-muted"></i></span>
+                                <input asp-for="LoanTypeName" class="form-control" placeholder="e.g. Personal Loan, Home Loan, Car Loan" required />
+                            </div>
+                            <span asp-validation-for="LoanTypeName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Interest Rate -->
+                        <div class="col-md-6">
+                            <label asp-for="InterestRate" class="form-label font-semibold text-dark">
+                                Annual Interest Rate (% p.a.) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-percent text-muted"></i></span>
+                                <input asp-for="InterestRate" type="number" step="0.01" min="0" max="100" class="form-control" placeholder="e.g. 10.5" required />
+                                <span class="input-group-text bg-light">% p.a.</span>
+                            </div>
+                            <span asp-validation-for="InterestRate" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Minimum Amount -->
+                        <div class="col-md-6">
+                            <label asp-for="MinAmount" class="form-label font-semibold text-dark">
+                                Minimum Loan Amount <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-currency-rupee text-muted"></i></span>
+                                <input asp-for="MinAmount" type="number" step="0.01" min="0" class="form-control" placeholder="e.g. 10000" required />
+                            </div>
+                            <span asp-validation-for="MinAmount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Maximum Amount -->
+                        <div class="col-md-6">
+                            <label asp-for="MaxAmount" class="form-label font-semibold text-dark">
+                                Maximum Loan Amount <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-currency-rupee text-muted"></i></span>
+                                <input asp-for="MaxAmount" type="number" step="0.01" min="0" class="form-control" placeholder="e.g. 500000" required />
+                            </div>
+                            <span asp-validation-for="MaxAmount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Maximum Tenure -->
+                        <div class="col-md-6">
+                            <label asp-for="MaxTenure" class="form-label font-semibold text-dark">
+                                Maximum Tenure (in Months) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar3 text-muted"></i></span>
+                                <input asp-for="MaxTenure" type="number" min="1" max="600" class="form-control" placeholder="e.g. 60 (5 Years)" required />
+                                <span class="input-group-text bg-light">Months</span>
+                            </div>
+                            <span asp-validation-for="MaxTenure" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Processing Fee -->
+                        <div class="col-md-6">
+                            <label asp-for="ProcessingFee" class="form-label font-semibold text-dark">
+                                Processing Fee (Fixed Amount)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-receipt text-muted"></i></span>
+                                <input asp-for="ProcessingFee" type="number" step="0.01" min="0" class="form-control" placeholder="e.g. 1000 (Optional)" />
+                            </div>
+                            <span asp-validation-for="ProcessingFee" class="text-danger small"></span>
+                            <div class="form-text text-muted">Leave blank or enter 0 if no processing fee applies.</div>
+                        </div>
+
+                        <!-- Active Status Switch -->
+                        <div class="col-md-12">
+                            <div class="p-3 border rounded-2 bg-light">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch" checked />
+                                    <label class="form-check-label fw-bold text-dark" for="isActiveSwitch">
+                                        Active Product Status (Immediately available for loan applications)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label font-semibold text-dark">
+                                Description & Key Features
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter details about eligibility criteria, terms, and conditions..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="LoanType" asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-emerald px-4 py-2 fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Save Loan Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,249 @@
+@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Portal | Lendify Loan Management</title>
+    
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    @{
+        var userName = Context.Session.GetString("UserName") ?? "System Administrator";
+        var userRole = Context.Session.GetString("Role") ?? "Admin";
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    }
+
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <!-- Sidebar Header / Logo -->
+            <div class="sidebar-header">
+                <a class="sidebar-brand" asp-controller="Admin" asp-action="Index">
+                    <div class="brand-icon">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="title">Lendify</span>
+                        <span class="subtitle">ADMIN DASHBOARD</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Quick Search in Sidebar -->
+            <div class="sidebar-search px-3 mb-3">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="adminSidebarSearch" class="form-control form-control-sm" placeholder="Search menu or users...">
+                </div>
+            </div>
+
+            <!-- Sidebar Navigation Items -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">CORE MANAGEMENT</div>
+                
+                <a class="sidebar-nav-link @(currentAction == "Index" ? "active" : "")" asp-controller="Admin" asp-action="Index">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard Overview</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "Admin" && currentAction == "Users" ? "active" : "")" asp-controller="Admin" asp-action="Users">
+                    <i class="bi bi-people-fill"></i>
+                    <span>User Accounts</span>
+                    <span class="badge bg-emerald ms-auto">Active</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "Customer" ? "active" : "")" asp-controller="Customer" asp-action="Index">
+                    <i class="bi bi-person-badge-fill"></i>
+                    <span>Customers Directory</span>
+                </a>
+
+                <div class="nav-section-title mt-4">LOANS & FINANCE</div>
+
+                <a class="sidebar-nav-link @(currentController == "LoanType" ? "active" : "")" asp-controller="LoanType" asp-action="Index">
+                    <i class="bi bi-bank2"></i>
+                    <span>Manage Loan Types</span>
+                    <span class="badge bg-emerald ms-auto">Active</span>
+                </a>
+
+                <a class="sidebar-nav-link" href="#loan-applications">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                    <span>Loan Applications</span>
+                    <span class="badge bg-warning text-dark ms-auto">7 Pending</span>
+                </a>
+
+                <a class="sidebar-nav-link" href="#disbursements">
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Disbursements</span>
+                </a>
+
+                <a class="sidebar-nav-link" href="#analytics">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>EMI & Credit Analytics</span>
+                </a>
+
+                <div class="nav-section-title mt-4">SYSTEM & PUBLIC</div>
+
+                <a class="sidebar-nav-link" asp-controller="Home" asp-action="Index" target="_blank">
+                    <i class="bi bi-globe"></i>
+                    <span>Public Website</span>
+                    <i class="bi bi-box-arrow-up-right ms-auto fs-7"></i>
+                </a>
+
+                <a class="sidebar-nav-link" href="#settings">
+                    <i class="bi bi-gear-fill"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+
+            <!-- Admin Profile Footer Card -->
+            <div class="sidebar-footer">
+                <div class="admin-profile-card">
+                    <div class="admin-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="admin-info">
+                        <div class="admin-name">@userName</div>
+                        <div class="admin-role">@userRole</div>
+                    </div>
+                    <a asp-controller="Admin" asp-action="Logout" class="btn-logout-icon" title="Sign Out">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="admin-content-wrapper">
+            <!-- Top Bar Navigation -->
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-icon sidebar-toggle-btn" id="sidebarToggle" type="button" aria-label="Toggle Sidebar">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <div class="topbar-breadcrumb">
+                        <span class="text-muted">Admin</span> / <span class="fw-bold text-dark">@ViewData["Title"]</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Live Status Indicator -->
+                    <div class="status-pill text-emerald d-none d-md-flex align-items-center gap-2">
+                        <span class="status-dot-pulse"></span>
+                        <small class="fw-semibold">System Online</small>
+                    </div>
+
+                    <!-- Quick Notifications -->
+                    <div class="dropdown">
+                        <button class="btn btn-icon text-muted position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-bell-fill fs-5"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                <span class="visually-hidden">New alerts</span>
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2" style="width: 300px;">
+                            <li><h6 class="dropdown-header font-semibold text-uppercase text-muted">System Notifications</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item rounded py-2 d-flex gap-2 align-items-start" href="#">
+                                    <i class="bi bi-info-circle text-primary fs-5"></i>
+                                    <div>
+                                        <div class="fw-bold small">3 New Loan Applications</div>
+                                        <div class="text-muted fs-7">Just received in the last hour</div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item rounded py-2 d-flex gap-2 align-items-start" href="#">
+                                    <i class="bi bi-check-circle text-emerald fs-5"></i>
+                                    <div>
+                                        <div class="fw-bold small">Daily EMI Reconciliation</div>
+                                        <div class="text-muted fs-7">Completed successfully at 09:00 AM</div>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Admin Profile Quick Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-topbar-profile d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar-sm">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <span class="fw-semibold d-none d-sm-inline-block">@userName</span>
+                            <i class="bi bi-chevron-down fs-7"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2">
+                            <li><a class="dropdown-item rounded" href="#settings"><i class="bi bi-sliders me-2"></i> Account Settings</a></li>
+                            <li><a class="dropdown-item rounded" asp-controller="Home" asp-action="Index"><i class="bi bi-house me-2"></i> View Site</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item rounded text-danger" asp-controller="Admin" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Global TempData Alerts -->
+            <div class="px-4 pt-3">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show alert-custom-lendify alert-lendify-success mb-0" role="alert">
+                        <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+                        <div>@TempData["Success"]</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @if (TempData["Error"] != null || ViewBag.Message != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show alert-custom-lendify alert-lendify-danger mb-0" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                        <div>@(TempData["Error"] ?? ViewBag.Message)</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            </div>
+
+            <!-- Page Body Content -->
+            <main class="admin-main-body px-4 py-4">
+                @RenderBody()
+            </main>
+
+            <!-- Admin Footer -->
+            <footer class="admin-footer px-4 py-3 border-top bg-white">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted">
+                    <div>&copy; 2026 Lendify Loan Management System. Admin Control Panel v2.4</div>
+                    <div class="mt-2 mt-sm-0">
+                        <span class="badge bg-light text-dark border me-2"><i class="bi bi-shield-check text-emerald me-1"></i> SSL Encrypted</span>
+                        <span>Server Time: @DateTime.Now.ToString("HH:mm | MMM dd, yyyy")</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Sidebar Toggle Script
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+            document.getElementById('adminSidebar')?.classList.toggle('collapsed');
+            document.querySelector('.admin-content-wrapper')?.classList.toggle('expanded');
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

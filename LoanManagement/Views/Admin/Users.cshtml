@@ -1,0 +1,114 @@
+@model List<LoanManagement.Models.User>
+@{
+    ViewData["Title"] = "User Accounts Management";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1"><i class="bi bi-people-fill text-emerald me-2"></i> User Accounts Management</h3>
+        <p class="text-muted mb-0">View, manage, and toggle status for all registered customers and administrators.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+<div class="card card-admin-custom shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div class="input-group style-search-users" style="max-width: 320px;">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="userSearchInput" class="form-control bg-light border-start-0" placeholder="Filter by name or email...">
+        </div>
+        <div class="text-muted small">
+            Total Users: <span class="fw-bold text-dark">@Model.Count</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-custom-admin align-middle mb-0" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>System Role</th>
+                        <th>Account Status</th>
+                        <th>Date Registered</th>
+                        <th class="text-end">Manage Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var user in Model)
+                        {
+                            <tr>
+                                <td><span class="fw-bold text-dark">#USR-@user.UserId</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-table-user">
+                                            @(!string.IsNullOrEmpty(user.FullName) ? user.FullName.Substring(0, 1).ToUpper() : "U")
+                                        </div>
+                                        <div class="fw-bold text-dark">@user.FullName</div>
+                                    </div>
+                                </td>
+                                <td class="text-muted">@user.Email</td>
+                                <td>
+                                    <span class="badge @(user.Role == "Admin" ? "bg-dark text-white" : "bg-light text-dark border") px-3 py-1">
+                                        @user.Role
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-status bg-secondary-subtle text-secondary"><i class="bi bi-pause-circle me-1"></i> Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@user.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end">
+                                    <form asp-controller="Admin" asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@user.UserId" />
+                                        <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                            <i class="bi @(user.IsActive ? "bi-person-x" : "bi-person-check") me-1"></i>
+                                            @(user.IsActive ? "Deactivate" : "Activate Account")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-people fs-3 d-block text-secondary mb-1"></i>
+                                No user accounts found
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Instant search filtering in users table
+        document.getElementById('userSearchInput')?.addEventListener('keyup', function () {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll('#usersTable tbody tr');
+
+            rows.forEach(row => {
+                let text = row.innerText.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        });
+    </script>
+}

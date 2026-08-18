@@ -1,0 +1,171 @@
+@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Lendify | Smart Loan Management</title>
+    
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var userName = Context.Session.GetString("UserName");
+        var userRole = Context.Session.GetString("Role");
+        var userId = Context.Session.GetInt32("UserId");
+    }
+
+    <!-- Header Navigation -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-lendify">
+            <div class="container">
+                <a class="brand-logo" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-shield-lock-fill"></i> Lendify<span>Portal</span>
+                </a>
+                <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" href="/#loan-products">
+                                <i class="bi bi-grid me-1"></i> Loan Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" href="/#calculator-section">
+                                <i class="bi bi-calculator me-1"></i> EMI Calculator
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-3">
+                        @if (!string.IsNullOrEmpty(userName))
+                        {
+                            <div class="user-nav-badge">
+                                <i class="bi bi-person-fill-check fs-5"></i>
+                                <div>
+                                    <div class="lh-1">@userName</div>
+                                    <small class="text-white-50" style="font-size: 0.7rem;">@(userRole ?? "Customer")</small>
+                                </div>
+                            </div>
+                            @if (string.Equals(userRole, "Admin", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <a asp-controller="Admin" asp-action="Index" class="btn btn-emerald btn-sm rounded-pill px-3 py-2 text-decoration-none">
+                                    <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+                                </a>
+                            }
+                            <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 text-decoration-none">
+                                <i class="bi bi-box-arrow-right"></i> Log Out
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-emerald text-white border-0 me-1">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-emerald">
+                                <i class="bi bi-rocket-takeoff-fill me-1"></i> Apply For Loan
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Global Notification Banner -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="container mt-4">
+            <div class="alert-custom-lendify alert-lendify-success">
+                <i class="bi bi-check-circle-fill fs-4"></i>
+                <div>@TempData["Success"]</div>
+            </div>
+        </div>
+    }
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="container mt-4">
+            <div class="alert-custom-lendify alert-lendify-danger">
+                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                <div>@ViewBag.Message</div>
+            </div>
+        </div>
+    }
+
+    <!-- Main Content Body -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-lendify">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <a class="brand-logo mb-3" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-shield-lock-fill"></i> Lendify<span>Portal</span>
+                    </a>
+                    <p class="text-muted small">
+                        Lendify provides instant digital loans, transparent interest rates, and seamless online management for individuals and small businesses across the nation.
+                    </p>
+                    <div class="d-flex gap-3 text-white fs-5 mt-3">
+                        <i class="bi bi-shield-check text-emerald"></i> ISO 27001 Certified & RBI Compliant Partner
+                    </div>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white fw-bold mb-3">Loan Products</h6>
+                    <a href="/#loan-products" class="footer-link">Personal Loan</a>
+                    <a href="/#loan-products" class="footer-link">Home Finance</a>
+                    <a href="/#loan-products" class="footer-link">Business Growth</a>
+                    <a href="/#loan-products" class="footer-link">Vehicle Credit</a>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white fw-bold mb-3">Quick Links</h6>
+                    <a href="/#calculator-section" class="footer-link">EMI Calculator</a>
+                    <a asp-controller="Account" asp-action="Register" class="footer-link">Loan Application</a>
+                    <a asp-controller="Account" asp-action="Login" class="footer-link">Customer Portal</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="footer-link">Privacy Policy</a>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="text-white fw-bold mb-3">Loan Helpdesk</h6>
+                    <p class="text-muted small mb-2"><i class="bi bi-telephone-fill me-2 text-emerald"></i> 1800-200-LEND (5363)</p>
+                    <p class="text-muted small mb-2"><i class="bi bi-envelope-fill me-2 text-emerald"></i> support@lendify-loans.com</p>
+                    <p class="text-muted small"><i class="bi bi-geo-alt-fill me-2 text-emerald"></i> Financial Center Tower B, Mumbai - 400051</p>
+                </div>
+            </div>
+            <hr class="border-secondary opacity-25">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted">
+                <div>&copy; 2026 Lendify Loan Management System. All rights reserved.</div>
+                <div class="mt-2 mt-md-0">
+                    <a asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none me-3">Terms of Service</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none">Security Center</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

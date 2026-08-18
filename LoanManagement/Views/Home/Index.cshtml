@@ -1,0 +1,403 @@
+@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "Loan Management Portal | Instant Approvals & Low EMI";
+    var userName = Context.Session.GetString("UserName");
+    var userRole = Context.Session.GetString("Role");
+    var userId = Context.Session.GetInt32("UserId");
+}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="hero-badge">
+                    <i class="bi bi-patch-check-fill"></i> RBI Approved Financial Portal
+                </div>
+                <h1 class="hero-title">
+                    Empower Your Future With <span>Smart Loan Solutions</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Instant paperless digital approvals up to ₹2.5 Crores. Transparent interest rates starting from 8.5% p.a. with zero hidden fees.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#calculator-section" class="btn btn-emerald btn-lg">
+                        <i class="bi bi-calculator-fill me-2"></i> Calculate EMI Live
+                    </a>
+                    @if (string.IsNullOrEmpty(userName))
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg rounded-3">
+                            <i class="bi bi-rocket-takeoff me-2"></i> Apply For Loan
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="#user-dashboard" class="btn btn-outline-emerald btn-lg">
+                            <i class="bi bi-speedometer2 me-2"></i> View My Dashboard
+                        </a>
+                    }
+                </div>
+
+                <div class="hero-stats">
+                    <div class="stat-box">
+                        <div class="number">₹1,200 Cr+</div>
+                        <div class="label">Disbursed Funds</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">8.5%</div>
+                        <div class="label">Starting Interest p.a.</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">98.5%</div>
+                        <div class="label">Approval Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Feature Card / Quick Rate Table -->
+            <div class="col-lg-5">
+                <div class="card border-0 bg-dark text-white rounded-4 shadow-lg p-4 bg-opacity-75 backdrop-blur">
+                    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+                        <h5 class="fw-bold m-0"><i class="bi bi-lightning-charge-fill text-warning me-2"></i> Quick Loan Rates</h5>
+                        <span class="badge bg-success bg-opacity-20 text-emerald px-3 py-2 rounded-pill">Updated Today</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-white bg-opacity-10 rounded-3">
+                            <div>
+                                <div class="fw-bold text-white">Home Loans</div>
+                                <small class="text-white-50">Up to 30 Years Tenure</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-emerald fs-5">8.50%</div>
+                                <small class="text-white-50">p.a. onwards</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-white bg-opacity-10 rounded-3">
+                            <div>
+                                <div class="fw-bold text-white">Personal Loans</div>
+                                <small class="text-white-50">Instant 24-hr transfer</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-emerald fs-5">10.50%</div>
+                                <small class="text-white-50">p.a. onwards</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-white bg-opacity-10 rounded-3">
+                            <div>
+                                <div class="fw-bold text-white">Business Loans</div>
+                                <small class="text-white-50">Collateral Free Option</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-emerald fs-5">11.25%</div>
+                                <small class="text-white-50">p.a. onwards</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 text-center border-top border-secondary border-opacity-25">
+                        <a asp-controller="Account" asp-action="Register" class="text-emerald fw-semibold text-decoration-none small">
+                            Check Pre-Approved Offer <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(userName))
+{
+    <section id="user-dashboard" class="py-5 bg-white border-bottom">
+        <div class="container">
+            <div class="dashboard-banner mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <h3 class="fw-bold m-0 text-white">Welcome back, @userName!</h3>
+                            <span class="badge badge-active">@(userRole ?? "Customer")</span>
+                        </div>
+                        <p class="text-white-50 m-0">Your loan profile status is active. All EMI payments are up to date.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-emerald">
+                            <i class="bi bi-plus-circle me-1"></i> Request New Loan
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Loan Overview Card -->
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-navy m-0"><i class="bi bi-credit-card-2-front me-2 text-emerald"></i> Active Personal Loan #LN-2026-984</h5>
+                            <span class="badge badge-active">Disbursed & Active</span>
+                        </div>
+                        <div class="row g-3 my-2 text-center bg-light rounded-3 p-3 ms-0 me-0">
+                            <div class="col-4 border-end">
+                                <small class="text-muted d-block">Sanctioned Amount</small>
+                                <strong class="fs-5 text-navy">₹5,00,000</strong>
+                            </div>
+                            <div class="col-4 border-end">
+                                <small class="text-muted d-block">Outstanding Balance</small>
+                                <strong class="fs-5 text-emerald">₹3,42,100</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted d-block">Next EMI Amount</small>
+                                <strong class="fs-5 text-primary">₹12,450</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                            <div class="small text-muted"><i class="bi bi-calendar-event me-1"></i> Next Due Date: <strong>5th September 2026</strong></div>
+                            <button class="btn btn-navy btn-sm" onclick="alert('EMI Payment gateway demo mode. Your account status is active.');">
+                                <i class="bi bi-wallet2 me-1"></i> Pay Monthly EMI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-emerald-subtle">
+                        <h6 class="fw-bold text-navy mb-3"><i class="bi bi-stars text-warning me-2"></i> Instant Top-Up Eligible</h6>
+                        <p class="small text-muted">Based on your regular payment history, you are pre-approved for a top-up loan up to ₹2,00,000.</p>
+                        <div class="mt-auto">
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-emerald w-100 btn-sm">
+                                Claim Top-Up Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<section id="calculator-section" class="py-5">
+    <div class="container">
+        <div class="text-center max-width-700 mx-auto mb-5">
+            <span class="badge bg-emerald-subtle text-emerald fw-bold px-3 py-2 rounded-pill mb-2">Smart Financial Tool</span>
+            <h2 class="fw-bold text-navy">Live Loan EMI Calculator</h2>
+            <p class="text-muted">Adjust loan amount, interest rate, and tenure sliders to calculate your monthly EMI instantly.</p>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+            <!-- Sliders Panel -->
+            <div class="col-lg-7">
+                <div class="calc-card h-100">
+                    <div class="calc-slider-group">
+                        <div class="calc-slider-label">
+                            <span class="text-navy"><i class="bi bi-cash-stack me-2 text-emerald"></i> Loan Amount</span>
+                            <span id="displayAmount" class="calc-value-display">₹10,00,000</span>
+                        </div>
+                        <input type="range" class="form-range" id="calcLoanAmount" min="50000" max="50000000" step="50000" value="1000000">
+                        <div class="d-flex justify-content-between small text-muted mt-1">
+                            <span>₹50,000</span>
+                            <span>₹5 Crore</span>
+                        </div>
+                    </div>
+
+                    <div class="calc-slider-group">
+                        <div class="calc-slider-label">
+                            <span class="text-navy"><i class="bi bi-percent me-2 text-emerald"></i> Interest Rate (% p.a.)</span>
+                            <span id="displayRate" class="calc-value-display">8.5% p.a.</span>
+                        </div>
+                        <input type="range" class="form-range" id="calcInterestRate" min="5" max="22" step="0.25" value="8.5">
+                        <div class="d-flex justify-content-between small text-muted mt-1">
+                            <span>5% p.a.</span>
+                            <span>22% p.a.</span>
+                        </div>
+                    </div>
+
+                    <div class="calc-slider-group mb-0">
+                        <div class="calc-slider-label">
+                            <span class="text-navy"><i class="bi bi-calendar3 me-2 text-emerald"></i> Loan Tenure</span>
+                            <span id="displayTenure" class="calc-value-display">5 Years</span>
+                        </div>
+                        <input type="range" class="form-range" id="calcTenureYears" min="1" max="30" step="1" value="5">
+                        <div class="d-flex justify-content-between small text-muted mt-1">
+                            <span>1 Year</span>
+                            <span>30 Years</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="result-card h-100">
+                    <div>
+                        <div class="text-white-50 text-uppercase fw-semibold small mb-2">Calculated Monthly EMI</div>
+                        <div id="resultEmi" class="result-amount">₹20,517</div>
+                        <div class="text-white-50 small mt-1">Payable on monthly schedule</div>
+                    </div>
+
+                    <div class="my-4">
+                        <div class="result-detail-row">
+                            <span>Principal Loan Amount</span>
+                            <strong id="resultPrincipal" class="text-white">₹10,00,000</strong>
+                        </div>
+                        <div class="result-detail-row">
+                            <span>Total Interest Charge</span>
+                            <strong id="resultInterest" class="text-emerald">₹2,31,050</strong>
+                        </div>
+                        <div class="result-detail-row">
+                            <span>Total Amount Payable</span>
+                            <strong id="resultTotal" class="text-white">₹12,31,050</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-emerald w-100 py-3 fw-bold">
+                            <i class="bi bi-send-fill me-2"></i> Apply For This Loan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="loan-products" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center max-width-700 mx-auto mb-5">
+            <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">Flexible Financial Offerings</span>
+            <h2 class="fw-bold text-navy">Tailored Loan Products</h2>
+            <p class="text-muted">Choose from our wide range of low-interest loan categories designed for every milestone.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="loan-card p-4">
+                    <div class="loan-icon-wrapper icon-personal mb-3">
+                        <i class="bi bi-person-heart"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Personal Loan</h5>
+                    <p class="text-muted small mb-4">Instant collateral-free funds for travel, medical emergency, or weddings.</p>
+                    <ul class="list-unstyled small mb-4 text-muted">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Up to ₹15 Lakhs</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Rate: 10.5% p.a.</li>
+                        <li><i class="bi bi-check-circle-fill text-emerald me-2"></i> Tenure: 1 - 5 Years</li>
+                    </ul>
+                    <button class="btn btn-outline-emerald w-100 btn-sm" onclick="selectLoanProduct('Personal Loan', 500000, 10.5)">
+                        Apply & Calculate
+                    </button>
+                </div>
+            </div>
+
+            <!-- Home Loan -->
+            <div class="col-md-6 col-lg-3">
+                <div class="loan-card p-4">
+                    <div class="loan-icon-wrapper icon-home mb-3">
+                        <i class="bi bi-house-door-fill"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Home Loan</h5>
+                    <p class="text-muted small mb-4">Turn your dream home into reality with long tenure and low monthly EMI.</p>
+                    <ul class="list-unstyled small mb-4 text-muted">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Up to ₹5 Crores</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Rate: 8.5% p.a.</li>
+                        <li><i class="bi bi-check-circle-fill text-emerald me-2"></i> Tenure: Up to 30 Years</li>
+                    </ul>
+                    <button class="btn btn-outline-emerald w-100 btn-sm" onclick="selectLoanProduct('Home Loan', 3500000, 8.5)">
+                        Apply & Calculate
+                    </button>
+                </div>
+            </div>
+
+            <!-- Business Loan -->
+            <div class="col-md-6 col-lg-3">
+                <div class="loan-card p-4">
+                    <div class="loan-icon-wrapper icon-business mb-3">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Business Loan</h5>
+                    <p class="text-muted small mb-4">Expand working capital, purchase machinery, or scale enterprise operations.</p>
+                    <ul class="list-unstyled small mb-4 text-muted">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Up to ₹1 Crore</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Rate: 11.25% p.a.</li>
+                        <li><i class="bi bi-check-circle-fill text-emerald me-2"></i> Tenure: 1 - 7 Years</li>
+                    </ul>
+                    <button class="btn btn-outline-emerald w-100 btn-sm" onclick="selectLoanProduct('Business Loan', 2000000, 11.25)">
+                        Apply & Calculate
+                    </button>
+                </div>
+            </div>
+
+            <!-- Car Loan -->
+            <div class="col-md-6 col-lg-3">
+                <div class="loan-card p-4">
+                    <div class="loan-icon-wrapper icon-car mb-3">
+                        <i class="bi bi-car-front-fill"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Vehicle Loan</h5>
+                    <p class="text-muted small mb-4">Drive your new or pre-owned car home with 90% on-road financing.</p>
+                    <ul class="list-unstyled small mb-4 text-muted">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Up to ₹50 Lakhs</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-emerald me-2"></i> Rate: 9.0% p.a.</li>
+                        <li><i class="bi bi-check-circle-fill text-emerald me-2"></i> Tenure: 1 - 7 Years</li>
+                    </ul>
+                    <button class="btn btn-outline-emerald w-100 btn-sm" onclick="selectLoanProduct('Vehicle Loan', 800000, 9.0)">
+                        Apply & Calculate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Features -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge bg-emerald-subtle text-emerald fw-bold px-3 py-2 rounded-pill mb-3">Why Lendify Portal</span>
+                <h2 class="fw-bold text-navy mb-4">Designed for Speed, Security & Transparency</h2>
+                
+                <div class="d-flex gap-3 mb-4">
+                    <div class="bg-white shadow-sm p-3 rounded-3 h-100 align-self-start text-emerald fs-4">
+                        <i class="bi bi-lightning-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-navy">100% Digital & Paperless</h5>
+                        <p class="text-muted small m-0">No physical paperwork required. Upload documents directly online and get instant e-KYC approval.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mb-4">
+                    <div class="bg-white shadow-sm p-3 rounded-3 h-100 align-self-start text-emerald fs-4">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-navy">Zero Prepayment Penalties</h5>
+                        <p class="text-muted small m-0">Foreclose your loan early or make partial part-payments whenever you have extra funds without penalty fees.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <div class="bg-white shadow-sm p-3 rounded-3 h-100 align-self-start text-emerald fs-4">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-navy">Dedicated Loan Officer Support</h5>
+                        <p class="text-muted small m-0">Get matched with an experienced financial manager to guide your loan application end-to-end.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Callout CTA Box -->
+            <div class="col-lg-6">
+                <div class="card border-0 bg-navy text-white p-5 rounded-4 shadow-lg text-center position-relative overflow-hidden">
+                    <div class="position-relative z-1">
+                        <div class="badge bg-emerald text-white px-3 py-2 rounded-pill mb-3">Get Started Today</div>
+                        <h3 class="fw-bold mb-3">Ready to Apply For Your Loan?</h3>
+                        <p class="text-white-50 mb-4">Check your loan eligibility within 60 seconds with zero impact on your CIBIL credit score.</p>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-emerald btn-lg px-4 py-3 fw-bold">
+                            <i class="bi bi-arrow-right-circle-fill me-2"></i> Apply For Loan Account
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,253 @@
+@model List<LoanManagement.Models.Customer>
+@{
+    ViewData["Title"] = "Customer Management Directory";
+    Layout = "_AdminLayout";
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-person-badge-fill me-1"></i> Customer Management Module
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Customer Directory</h2>
+        <p class="text-muted mb-0">Manage customer profile records, location details, active statuses, and account associations.</p>
+    </div>
+    <div>
+        <a asp-controller="Customer" asp-action="Create" class="btn btn-emerald px-4 py-2 font-semibold shadow-sm">
+            <i class="bi bi-person-plus-fill me-2"></i> Add New Customer
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stat Cards Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Total Customers</div>
+            <div class="fs-3 fw-800 text-dark">@(Model != null ? Model.Count : 0)</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Active Borrowers</div>
+            <div class="fs-3 fw-800 text-emerald">@(Model != null ? Model.Count(c => c.IsActive) : 0)</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Inactive Accounts</div>
+            <div class="fs-3 fw-800 text-secondary">@(Model != null ? Model.Count(c => !c.IsActive) : 0)</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card shadow-sm p-3 border-0 bg-white rounded-3">
+            <div class="text-muted small fw-bold text-uppercase">Cities Represented</div>
+            <div class="fs-3 fw-800 text-primary">@(Model != null ? Model.Select(c => c.City).Where(c => !string.IsNullOrEmpty(c)).Distinct().Count() : 0)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filter Bar Card -->
+<div class="card card-admin-custom border-0 shadow-sm mb-4">
+    <div class="card-body p-3 bg-white">
+        <div class="row g-3 align-items-center">
+            <!-- Server-Side Search Form -->
+            <div class="col-lg-6 col-md-7">
+                <form asp-controller="Customer" asp-action="Search" method="get" class="d-flex gap-2">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" id="serverSearchInput" class="form-control bg-light border-start-0" 
+                               placeholder="Search database by name, email, or phone..." value="@Context.Request.Query["search"]" />
+                    </div>
+                    <button type="submit" class="btn btn-emerald px-3">Search</button>
+                    @if (!string.IsNullOrEmpty(Context.Request.Query["search"]))
+                    {
+                        <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary" title="Reset Search">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    }
+                </form>
+            </div>
+
+            <!-- Instant Live Filter Input -->
+            <div class="col-lg-4 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-funnel text-muted"></i></span>
+                    <input type="text" id="clientFilterInput" class="form-control bg-light border-start-0" placeholder="Instant filter visible rows...">
+                </div>
+            </div>
+
+            <!-- Quick Counter -->
+            <div class="col-lg-2 col-12 text-lg-end">
+                <span class="badge bg-light text-dark border px-3 py-2" id="recordCounter">
+                    Total: @(Model != null ? Model.Count : 0)
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Records Table Card -->
+<div class="card card-admin-custom border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-people-fill text-emerald me-2"></i> All Customer Records</h5>
+        <a asp-controller="Customer" asp-action="Create" class="btn btn-outline-emerald btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i> New Customer
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-custom-admin align-middle mb-0" id="customerTable">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>User Profile</th>
+                        <th>User ID</th>
+                        <th>Contact Info</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th class="text-end" style="min-width: 250px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var customer in Model)
+                        {
+                            <tr class="customer-row">
+                                <td><span class="fw-bold text-dark">#CST-@customer.CustomerId</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-table-user">
+                                            @(!string.IsNullOrEmpty(customer.FullName) ? customer.FullName.Substring(0, 1).ToUpper() : "C")
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark customer-name">@customer.FullName</div>
+                                            <small class="text-muted" style="font-size: 0.75rem;">ID: @customer.CustomerId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border"><i class="bi bi-person me-1"></i> #USR-@customer.UserId</span>
+                                </td>
+                                <td>
+                                    <div class="customer-email text-dark fw-semibold small">@customer.Email</div>
+                                    <div class="customer-phone text-muted small">
+                                        @if (!string.IsNullOrEmpty(customer.PhoneNumber))
+                                        {
+                                            <span><i class="bi bi-telephone me-1"></i> @customer.PhoneNumber</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fst-italic opacity-50">No Phone</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="customer-location small text-muted">
+                                    @if (!string.IsNullOrEmpty(customer.City) || !string.IsNullOrEmpty(customer.State))
+                                    {
+                                        <span><i class="bi bi-geo-alt me-1 text-emerald"></i> @(string.Join(", ", new[] { customer.City, customer.State }.Where(s => !string.IsNullOrEmpty(s))))</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="fst-italic opacity-50">Not Specified</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (customer.IsActive)
+                                    {
+                                        <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-status bg-secondary-subtle text-secondary"><i class="bi bi-pause-circle me-1"></i> Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@customer.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end">
+                                    <div class="d-flex align-items-center justify-content-end gap-1">
+                                        <!-- View Details -->
+                                        <a asp-controller="Customer" asp-action="Details" asp-route-id="@customer.CustomerId" 
+                                           class="btn btn-outline-info btn-sm px-2 py-1" title="View Customer Details">
+                                            <i class="bi bi-eye"></i> Details
+                                        </a>
+
+                                        <!-- Edit Customer -->
+                                        <a asp-controller="Customer" asp-action="Edit" asp-route-id="@customer.CustomerId" 
+                                           class="btn btn-outline-primary btn-sm px-2 py-1" title="Edit Customer Profile">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+
+                                        <!-- Toggle Status -->
+                                        <form asp-controller="Customer" asp-action="ToggleStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@customer.CustomerId" />
+                                            <button type="submit" class="btn btn-sm px-2 py-1 @(customer.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(customer.IsActive ? "Deactivate Account" : "Activate Account")">
+                                                <i class="bi @(customer.IsActive ? "bi-person-dash" : "bi-person-check")"></i>
+                                                @(customer.IsActive ? "Deactivate" : "Activate")
+                                            </button>
+                                        </form>
+
+                                        <!-- Delete Customer -->
+                                        <form asp-controller="Customer" asp-action="Delete" method="post" class="d-inline" 
+                                              onsubmit="return confirm('Are you sure you want to delete customer record #CST-@customer.CustomerId (@customer.FullName)?');">
+                                            <input type="hidden" name="id" value="@customer.CustomerId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Delete Record">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-1 d-block text-secondary mb-2"></i>
+                                <h5 class="fw-bold text-dark">No Customer Records Found</h5>
+                                <p class="mb-3 small">No customers found in database or matching your search filter.</p>
+                                <a asp-controller="Customer" asp-action="Create" class="btn btn-emerald btn-sm px-4">
+                                    <i class="bi bi-person-plus-fill me-1"></i> Add First Customer
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Client-side live table filtering
+        document.addEventListener('DOMContentLoaded', function () {
+            const clientFilter = document.getElementById('clientFilterInput');
+            const rows = document.querySelectorAll('.customer-row');
+            const counter = document.getElementById('recordCounter');
+
+            clientFilter?.addEventListener('keyup', function () {
+                const filter = this.value.toLowerCase().trim();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    if (text.includes(filter)) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                if (counter) {
+                    counter.innerText = `Showing ${visibleCount} of ${rows.length}`;
+                }
+            });
+        });
+    </script>
+}

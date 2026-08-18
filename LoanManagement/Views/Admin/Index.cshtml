@@ -1,0 +1,277 @@
+@model LoanManagement.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Executive Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<!-- Welcome Banner -->
+<div class="admin-welcome-banner mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="badge-welcome mb-2">
+                <i class="bi bi-stars text-warning me-1"></i> Admin Operations Hub
+            </div>
+            <h2 class="welcome-title mb-1">Welcome back, Administrator</h2>
+            <p class="welcome-subtitle mb-0">Here is your live financial snapshot and user management status for today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="#loan-applications" class="btn btn-emerald btn-sm px-3 shadow-sm">
+                <i class="bi bi-clock-history me-1"></i> Review Pending (@Model.PendingApprovals)
+            </a>
+            <a asp-controller="Admin" asp-action="Users" class="btn btn-outline-dark btn-sm px-3 bg-white">
+                <i class="bi bi-people me-1"></i> Manage Accounts
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Key Performance Stat Cards Grid -->
+<div class="row g-4 mb-4">
+    <!-- Stat 1: Total Registered Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Total System Users</span>
+                    <h3 class="stat-value text-dark mb-1">@Model.TotalUsers</h3>
+                    <span class="stat-trend text-emerald small"><i class="bi bi-person-check me-1"></i> Registered System Accounts</span>
+                </div>
+                <div class="stat-icon-wrapper bg-emerald-light text-emerald">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 2: Active Customers -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Active Borrowers</span>
+                    <h3 class="stat-value text-dark mb-1">@Model.ActiveCustomers</h3>
+                    <span class="stat-trend text-primary small"><i class="bi bi-shield-check me-1"></i> Active Status</span>
+                </div>
+                <div class="stat-icon-wrapper bg-blue-light text-primary">
+                    <i class="bi bi-person-fill-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 3: Pending Approvals -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Pending Loan Requests</span>
+                    <h3 class="stat-value text-dark mb-1">@Model.PendingApprovals</h3>
+                    <span class="stat-trend text-warning small"><i class="bi bi-clock me-1"></i> Requires Action</span>
+                </div>
+                <div class="stat-icon-wrapper bg-warning-light text-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 4: Disbursed Amount -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Disbursed Portfolio</span>
+                    <h3 class="stat-value text-dark mb-1">₹@Model.TotalDisbursedAmount.ToString("N0")</h3>
+                    <span class="stat-trend text-emerald small"><i class="bi bi-graph-up-arrow me-1"></i> Active Loans</span>
+                </div>
+                <div class="stat-icon-wrapper bg-purple-light text-purple">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Middle Section: Portfolio Breakdown & Loan Applications -->
+<div class="row g-4 mb-4">
+    <!-- Loan Application Queue -->
+    <div class="col-xl-8" id="loan-applications">
+        <div class="card card-admin-custom shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-file-earmark-text text-emerald fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark">Recent Loan Applications</h5>
+                </div>
+                <span class="badge bg-light text-dark border px-3 py-2">Live Stream</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom-admin align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>App ID</th>
+                                <th>Applicant</th>
+                                <th>Loan Category</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Applied Date</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentLoanApplications != null && Model.RecentLoanApplications.Any())
+                            {
+                                foreach (var loan in Model.RecentLoanApplications)
+                                {
+                                    <tr>
+                                        <td><span class="fw-bold text-dark">#LND-@loan.ApplicationId</span></td>
+                                        <td>
+                                            <div class="fw-bold text-dark">@loan.ApplicantName</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@loan.LoanType</span>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-emerald">₹@loan.Amount.ToString("N0")</span>
+                                        </td>
+                                        <td>
+                                            @if (loan.Status == "Approved")
+                                            {
+                                                <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> Approved</span>
+                                            }
+                                            else if (loan.Status == "Pending")
+                                            {
+                                                <span class="badge badge-status badge-pending"><i class="bi bi-clock me-1"></i> Pending</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-status bg-danger-subtle text-danger"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                                            }
+                                        </td>
+                                        <td class="text-muted small">@loan.AppliedDate.ToString("MMM dd, yyyy")</td>
+                                        <td class="text-end">
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-success border-0 btn-sm" title="Approve"><i class="bi bi-check-lg fs-6"></i></button>
+                                                <button class="btn btn-outline-danger border-0 btn-sm" title="Reject"><i class="bi bi-x-lg fs-6"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox fs-3 d-block text-secondary mb-1"></i>
+                                        No recent loan applications found
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Category Distribution Analytics -->
+    <div class="col-xl-4" id="analytics">
+        <div class="card card-admin-custom shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pie-chart-fill text-primary fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark">Loan Product Distribution</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-pie-chart fs-1 d-block text-secondary mb-2"></i>
+                    <p class="mb-0 small">Distribution data will appear as loans are processed.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Section: Recent Registered Users -->
+<div class="card card-admin-custom shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-people-fill text-emerald fs-5"></i>
+            <h5 class="fw-bold mb-0 text-dark">Recent User Registrations</h5>
+        </div>
+        <a asp-controller="Admin" asp-action="Users" class="btn btn-outline-emerald btn-sm px-3">
+            View All Accounts <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-custom-admin align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>User Profile</th>
+                        <th>Email Address</th>
+                        <th>Assigned Role</th>
+                        <th>Account Status</th>
+                        <th>Registration Date</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentUsers != null && Model.RecentUsers.Any())
+                    {
+                        foreach (var user in Model.RecentUsers)
+                        {
+                            <tr>
+                                <td><span class="fw-bold text-dark">#USR-@user.UserId</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-table-user">
+                                            @(!string.IsNullOrEmpty(user.FullName) ? user.FullName.Substring(0, 1).ToUpper() : "U")
+                                        </div>
+                                        <div class="fw-bold text-dark">@user.FullName</div>
+                                    </div>
+                                </td>
+                                <td class="text-muted">@user.Email</td>
+                                <td>
+                                    <span class="badge @(user.Role == "Admin" ? "bg-dark text-white" : "bg-light text-dark border") px-3 py-1">
+                                        @user.Role
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-status bg-secondary-subtle text-secondary"><i class="bi bi-pause-circle me-1"></i> Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@user.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end">
+                                    <form asp-controller="Admin" asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@user.UserId" />
+                                        <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
+                                            @(user.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-people fs-3 d-block text-secondary mb-1"></i>
+                                No user registrations found
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
