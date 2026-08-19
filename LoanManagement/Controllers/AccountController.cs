@@ -56,9 +56,18 @@ namespace LoanManagement.Controllers
         public IActionResult Login()
         {
             var role = HttpContext.Session.GetString("Role");
-            if (!string.IsNullOrEmpty(role) && string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrEmpty(role))
             {
-                return RedirectToAction("Index", "Admin");
+                if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
+                else if (string.Equals(role, "LoanOfficer", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(role, "Loan Officer", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(role, "Officer", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RedirectToAction("Index", "LoanOfficer");
+                }
             }
             return View();
         }
@@ -104,6 +113,12 @@ namespace LoanManagement.Controllers
                             if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
                             {
                                 return RedirectToAction("Index", "Admin");
+                            }
+                            else if (string.Equals(role, "LoanOfficer", StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(role, "Loan Officer", StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(role, "Officer", StringComparison.OrdinalIgnoreCase))
+                            {
+                                return RedirectToAction("Index", "LoanOfficer");
                             }
                             else
                             {

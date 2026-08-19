@@ -1,0 +1,206 @@
+@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Loan Officer Workspace | Lendify Loan Management</title>
+    
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Bootstrap CSS & Custom Styles -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    @{
+        var userName = Context.Session.GetString("UserName") ?? "Loan Officer";
+        var userRole = Context.Session.GetString("Role") ?? "LoanOfficer";
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    }
+
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" id="officerSidebar">
+            <!-- Sidebar Header / Logo -->
+            <div class="sidebar-header">
+                <a class="sidebar-brand" asp-controller="LoanOfficer" asp-action="Index">
+                    <div class="brand-icon bg-primary text-white rounded-3 p-2">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div class="brand-text ms-2">
+                        <span class="title text-white fw-bold">Lendify</span>
+                        <span class="subtitle text-info small d-block" style="font-size: 0.65rem; letter-spacing: 1px;">OFFICER PORTAL</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Quick Search in Sidebar -->
+            <div class="sidebar-search px-3 mb-3">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="officerSidebarSearch" class="form-control form-control-sm" placeholder="Search application or customer...">
+                </div>
+            </div>
+
+            <!-- Sidebar Navigation Items -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">OFFICER WORKSPACE</div>
+                
+                <a class="sidebar-nav-link @(currentController == "LoanOfficer" && currentAction == "Index" ? "active" : "")" asp-controller="LoanOfficer" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard Overview</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "LoanApplication" && currentAction == "Create" ? "active" : "")" asp-controller="LoanApplication" asp-action="Create">
+                    <i class="bi bi-file-earmark-plus-fill"></i>
+                    <span>New Loan Application</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "LoanOfficer" && currentAction == "Applications" ? "active" : "")" asp-controller="LoanOfficer" asp-action="Applications">
+                    <i class="bi bi-file-earmark-check-fill"></i>
+                    <span>Applications Queue</span>
+                </a>
+
+                <div class="nav-section-title mt-4">BORROWER VERIFICATION</div>
+
+                <a class="sidebar-nav-link @(currentController == "Customer" ? "active" : "")" asp-controller="Customer" asp-action="Index">
+                    <i class="bi bi-person-vcard-fill"></i>
+                    <span>Borrowers Directory</span>
+                </a>
+
+                <div class="nav-section-title mt-4">RULES & CONFIGURATION</div>
+
+                <a class="sidebar-nav-link @(currentController == "LoanType" ? "active" : "")" asp-controller="LoanType" asp-action="Index">
+                    <i class="bi bi-bank2"></i>
+                    <span>Loan Products</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "LoanConfiguration" ? "active" : "")" asp-controller="LoanConfiguration" asp-action="Index">
+                    <i class="bi bi-sliders2"></i>
+                    <span>Rate Matrix Rules</span>
+                </a>
+
+                <div class="nav-section-title mt-4">SYSTEM & PUBLIC</div>
+
+                <a class="sidebar-nav-link" asp-controller="Home" asp-action="Index" target="_blank">
+                    <i class="bi bi-globe"></i>
+                    <span>Public Website</span>
+                    <i class="bi bi-box-arrow-up-right ms-auto fs-7"></i>
+                </a>
+            </nav>
+
+            <!-- Officer Profile Footer Card -->
+            <div class="sidebar-footer">
+                <div class="admin-profile-card">
+                    <div class="admin-avatar bg-primary text-white">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div class="admin-info">
+                        <div class="admin-name">@userName</div>
+                        <div class="admin-role">@userRole</div>
+                    </div>
+                    <a asp-controller="LoanOfficer" asp-action="Logout" class="btn-logout-icon" title="Sign Out">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="admin-content-wrapper">
+            <!-- Top Bar Navigation -->
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-icon sidebar-toggle-btn" id="sidebarToggle" type="button" aria-label="Toggle Sidebar">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <div class="topbar-breadcrumb">
+                        <span class="text-muted">Officer Workspace</span> / <span class="fw-bold text-dark">@ViewData["Title"]</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Live Status Indicator -->
+                    <div class="status-pill text-emerald d-none d-md-flex align-items-center gap-2">
+                        <span class="status-dot-pulse"></span>
+                        <small class="fw-semibold">Officer Portal Active</small>
+                    </div>
+
+                    <!-- Officer Profile Quick Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-topbar-profile d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar-sm bg-primary text-white">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <span class="fw-semibold d-none d-sm-inline-block">@userName</span>
+                            <i class="bi bi-chevron-down fs-7"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2">
+                            <li><a class="dropdown-item rounded" asp-controller="LoanOfficer" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i> Dashboard Overview</a></li>
+                            <li><a class="dropdown-item rounded" asp-controller="Home" asp-action="Index"><i class="bi bi-house me-2"></i> View Site</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item rounded text-danger" asp-controller="LoanOfficer" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Global TempData Alerts -->
+            <div class="px-4 pt-3">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show alert-custom-lendify alert-lendify-success mb-0" role="alert">
+                        <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+                        <div>@TempData["Success"]</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @if (TempData["Error"] != null || ViewBag.Message != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show alert-custom-lendify alert-lendify-danger mb-0" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                        <div>@(TempData["Error"] ?? ViewBag.Message)</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            </div>
+
+            <!-- Page Body Content -->
+            <main class="admin-main-body px-4 py-4">
+                @RenderBody()
+            </main>
+
+            <!-- Admin Footer -->
+            <footer class="admin-footer px-4 py-3 border-top bg-white">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted">
+                    <div>&copy; 2026 Lendify Loan Management System. Loan Officer Control Panel v2.4</div>
+                    <div class="mt-2 mt-sm-0">
+                        <span class="badge bg-light text-dark border me-2"><i class="bi bi-shield-check text-emerald me-1"></i> Authorized Officer Session</span>
+                        <span>Server Time: @DateTime.Now.ToString("HH:mm | MMM dd, yyyy")</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Sidebar Toggle Script
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+            document.getElementById('officerSidebar')?.classList.toggle('collapsed');
+            document.querySelector('.admin-content-wrapper')?.classList.toggle('expanded');
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

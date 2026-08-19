@@ -63,10 +63,19 @@
                 </div>
 
                 <form asp-controller="Account" asp-action="Register" method="post">
-                    <input type="hidden" name="Role" value="Customer" />
                     <input type="hidden" name="IsActive" value="true" />
                     
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                    <div class="form-floating mb-3">
+                        <select asp-for="Role" class="form-select" id="roleSelect" required>
+                            <option value="Customer" selected>Customer / Borrower</option>
+                            <option value="LoanOfficer">Loan Officer</option>
+                            <option value="Admin">System Administrator</option>
+                        </select>
+                        <label for="roleSelect"><i class="bi bi-shield-person me-2 text-muted"></i> Account Role</label>
+                        <span asp-validation-for="Role" class="text-danger small"></span>
+                    </div>
 
                     <div class="form-floating mb-3">
                         <input asp-for="FullName" class="form-control" id="fullName" placeholder="John Doe" required />

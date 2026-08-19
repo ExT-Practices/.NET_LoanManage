@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Loan Applications Hub";
+    Layout = "_LoanOfficerLayout";
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-file-earmark-check-fill me-1"></i> Loan Application Management Hub
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Loan Applications</h2>
+        <p class="text-muted mb-0">Create new loan applications, review submitted borrower requests, and track application status.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="LoanApplication" asp-action="Create" class="btn btn-emerald px-4 py-2 font-semibold shadow-sm">
+            <i class="bi bi-plus-circle-fill me-2"></i> Submit New Application
+        </a>
+        <a asp-controller="LoanOfficer" asp-action="Applications" class="btn btn-outline-dark px-3 py-2 bg-white">
+            <i class="bi bi-list-check me-1"></i> View Decision Queue
+        </a>
+    </div>
+</div>
+
+<!-- Info Cards Grid -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card card-admin-custom border-0 shadow-sm h-100 p-4 bg-white">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="bg-emerald-light text-emerald rounded-circle p-3 fs-3">
+                    <i class="bi bi-file-earmark-plus"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">New Loan Application</h5>
+                    <p class="text-muted small mb-0">Submit a new borrowing request for an active customer.</p>
+                </div>
+            </div>
+            <p class="text-muted small">Choose from available loan products, specify tenure and amount parameters, and submit for officer review.</p>
+            <div class="mt-auto pt-2">
+                <a asp-controller="LoanApplication" asp-action="Create" class="btn btn-outline-emerald btn-sm px-4">
+                    Create Application <i class="bi bi-arrow-right me-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card card-admin-custom border-0 shadow-sm h-100 p-4 bg-white">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="bg-primary-subtle text-primary rounded-circle p-3 fs-3">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">Officer Decision Queue</h5>
+                    <p class="text-muted small mb-0">Review, assess credit risk, and approve/reject applications.</p>
+                </div>
+            </div>
+            <p class="text-muted small">Access assigned applications, inspect borrower credit ratings, EMI breakdowns, and post officer remarks.</p>
+            <div class="mt-auto pt-2">
+                <a asp-controller="LoanOfficer" asp-action="Applications" class="btn btn-outline-primary btn-sm px-4">
+                    Open Queue <i class="bi bi-arrow-right me-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

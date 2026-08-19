@@ -1,0 +1,145 @@
+@model LoanManagement.Models.LoanApplication
+@{
+    ViewData["Title"] = "Submit New Loan Application";
+    Layout = "_LoanOfficerLayout";
+    var customers = ViewBag.Customers as List<LoanManagement.Models.Customer>;
+    var loanTypes = ViewBag.LoanTypes as List<LoanManagement.Models.LoanType>;
+}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-file-earmark-plus-fill me-1"></i> Borrower Loan Application Portal
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Submit New Loan Application</h2>
+        <p class="text-muted mb-0">Create and submit a new loan application on behalf of a verified borrower profile.</p>
+    </div>
+    <div>
+        <a asp-controller="LoanOfficer" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card card-admin-custom border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-file-earmark-text text-emerald me-2"></i> Application Specification Form
+                </h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <form asp-controller="LoanApplication" asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4" role="alert"></div>
+
+                    <div class="row g-3">
+                        <!-- Customer Dropdown -->
+                        <div class="col-md-6">
+                            <label asp-for="CustomerId" class="form-label font-semibold text-dark">
+                                Select Borrower / Customer <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-person me-1 text-muted"></i></span>
+                                <select asp-for="CustomerId" class="form-select" required>
+                                    <option value="">-- Select Customer --</option>
+                                    @if (customers != null && customers.Any())
+                                    {
+                                        foreach (var c in customers)
+                                        {
+                                            <option value="@c.CustomerId">@c.FullName (#CUST-@c.CustomerId)</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Loan Type Dropdown -->
+                        <div class="col-md-6">
+                            <label asp-for="LoanTypeId" class="form-label font-semibold text-dark">
+                                Target Loan Product <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-bank2 me-1 text-muted"></i></span>
+                                <select asp-for="LoanTypeId" class="form-select" id="loanTypeSelect" required>
+                                    <option value="">-- Select Loan Product --</option>
+                                    @if (loanTypes != null && loanTypes.Any())
+                                    {
+                                        foreach (var lt in loanTypes)
+                                        {
+                                            <option value="@lt.LoanTypeId">@lt.LoanTypeName (#LNT-@lt.LoanTypeId)</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <span asp-validation-for="LoanTypeId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Loan Amount -->
+                        <div class="col-md-6">
+                            <label asp-for="LoanAmount" class="form-label font-semibold text-dark">
+                                Requested Loan Amount (₹) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-currency-rupee text-muted"></i></span>
+                                <input asp-for="LoanAmount" type="number" step="0.01" min="1000" class="form-control" placeholder="e.g. 250000" required />
+                            </div>
+                            <span asp-validation-for="LoanAmount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Tenure -->
+                        <div class="col-md-6">
+                            <label asp-for="Tenure" class="form-label font-semibold text-dark">
+                                Loan Tenure (in Months) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar3 text-muted"></i></span>
+                                <input asp-for="Tenure" type="number" min="1" max="600" class="form-control" placeholder="e.g. 36" required />
+                                <span class="input-group-text bg-light">Months</span>
+                            </div>
+                            <span asp-validation-for="Tenure" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Interest Rate -->
+                        <div class="col-md-6">
+                            <label asp-for="InterestRate" class="form-label font-semibold text-dark">
+                                Applied Interest Rate (% p.a.) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-percent text-muted"></i></span>
+                                <input asp-for="InterestRate" type="number" step="0.01" min="0" max="100" class="form-control" placeholder="e.g. 10.5" required />
+                                <span class="input-group-text bg-light">% p.a.</span>
+                            </div>
+                            <span asp-validation-for="InterestRate" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="col-12">
+                            <label asp-for="Purpose" class="form-label font-semibold text-dark">
+                                Purpose of Loan & Application Notes
+                            </label>
+                            <textarea asp-for="Purpose" class="form-control" rows="4" placeholder="Enter reason for borrowing, asset details, or loan notes..."></textarea>
+                            <span asp-validation-for="Purpose" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="LoanOfficer" asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-emerald px-4 py-2 fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

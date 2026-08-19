@@ -1,0 +1,177 @@
+@model LoanManagement.Models.LoanApplication
+@{
+    ViewData["Title"] = $"Application Details #LND-{Model.ApplicationId}";
+    Layout = "_AdminLayout";
+    string customerName = ViewBag.CustomerName as string ?? "Borrower";
+    string email = ViewBag.Email as string ?? "N/A";
+    string phoneNumber = ViewBag.PhoneNumber as string ?? "N/A";
+    string loanTypeName = ViewBag.LoanTypeName as string ?? "Loan Product";
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-file-earmark-text me-1"></i> Loan Application Specification Sheet
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Application #LND-@Model.ApplicationId</h2>
+        <p class="text-muted mb-0">Detailed loan assessment breakdown, borrower profile, and executive decisioning pipeline.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="AdminLoanApplication" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Applications
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card card-admin-custom border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-file-earmark-check text-emerald me-2"></i> Application #LND-@Model.ApplicationId Overview
+                </h5>
+                <div>
+                    @if (string.Equals(Model.Status, "Approved", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge badge-status badge-active px-3 py-2 fs-6"><i class="bi bi-check-circle me-1"></i> Approved</span>
+                    }
+                    else if (string.Equals(Model.Status, "Disbursed", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge badge-status bg-primary-subtle text-primary border px-3 py-2 fs-6"><i class="bi bi-cash-stack me-1"></i> Disbursed</span>
+                    }
+                    else if (string.Equals(Model.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge badge-status badge-pending px-3 py-2 fs-6"><i class="bi bi-clock me-1"></i> Pending</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-status bg-danger-subtle text-danger px-3 py-2 fs-6"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                    }
+                </div>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <div class="row g-4">
+                    <!-- Borrower Information Section -->
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-person-vcard text-emerald me-2"></i> Borrower Profile</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="text-muted small text-uppercase fw-semibold">Customer Name</div>
+                                    <div class="fs-6 fw-bold text-dark">@customerName</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted small text-uppercase fw-semibold">Email Address</div>
+                                    <div class="fs-6 fw-semibold text-dark"><i class="bi bi-envelope me-1 text-muted"></i>@email</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted small text-uppercase fw-semibold">Phone Number</div>
+                                    <div class="fs-6 fw-semibold text-dark"><i class="bi bi-telephone me-1 text-muted"></i>@phoneNumber</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial & Loan Specifications -->
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 h-100 bg-white">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bank2 text-primary me-2"></i> Loan Financial Terms</h6>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="text-muted small text-uppercase fw-semibold">Loan Product</div>
+                                    <div class="fs-6 fw-bold text-emerald">@loanTypeName</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted small text-uppercase fw-semibold">Applied Amount</div>
+                                    <div class="fs-4 fw-extrabold text-primary">₹@Model.LoanAmount.ToString("N0")</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted small text-uppercase fw-semibold">Tenure Limit</div>
+                                    <div class="fs-6 fw-bold text-dark">@Model.Tenure Months</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted small text-uppercase fw-semibold">Interest Rate</div>
+                                    <div class="fs-6 fw-bold text-emerald">@Model.InterestRate.ToString("0.##")% p.a.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk & Date Summary -->
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 h-100 bg-white">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-shield-check text-success me-2"></i> Status & Risk Breakdown</h6>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="text-muted small text-uppercase fw-semibold">Application Status</div>
+                                    <div class="fs-6 fw-bold text-dark">@Model.Status</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted small text-uppercase fw-semibold">Applied Date</div>
+                                    <div class="fs-6 text-dark">@Model.AppliedDate.ToString("MMM dd, yyyy HH:mm")</div>
+                                </div>
+                                <div class="col-12 border-top pt-2">
+                                    <div class="text-muted small text-uppercase fw-semibold">Credit Assessment</div>
+                                    <div class="badge bg-success-subtle text-success border px-3 py-2 mt-1">
+                                        <i class="bi bi-shield-check me-1"></i> Verified Borrower Record
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Application Purpose -->
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-chat-text text-secondary me-2"></i> Application Purpose & Remarks</h6>
+                            <p class="text-dark mb-0">@(!string.IsNullOrEmpty(Model.Purpose) ? Model.Purpose : "No specific purpose notes provided.")</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a asp-controller="AdminLoanApplication" asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Applications List
+                    </a>
+
+                    <div class="d-flex gap-2">
+                        @if (!string.Equals(Model.Status, "Approved", StringComparison.OrdinalIgnoreCase) && !string.Equals(Model.Status, "Disbursed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <form asp-controller="AdminLoanApplication" asp-action="Approve" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ApplicationId" />
+                                <button type="submit" class="btn btn-emerald px-4 py-2 fw-semibold">
+                                    <i class="bi bi-check-circle me-1"></i> Approve Application
+                                </button>
+                            </form>
+                        }
+
+                        @if (string.Equals(Model.Status, "Approved", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <form asp-controller="AdminLoanApplication" asp-action="Disburse" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ApplicationId" />
+                                <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                                    <i class="bi bi-cash-stack me-1"></i> Disburse Funds
+                                </button>
+                            </form>
+                        }
+
+                        @if (!string.Equals(Model.Status, "Rejected", StringComparison.OrdinalIgnoreCase) && !string.Equals(Model.Status, "Disbursed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <form asp-controller="AdminLoanApplication" asp-action="Reject" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to reject application #LND-@Model.ApplicationId?');">
+                                <input type="hidden" name="id" value="@Model.ApplicationId" />
+                                <button type="submit" class="btn btn-outline-danger px-4 py-2 fw-semibold">
+                                    <i class="bi bi-x-circle me-1"></i> Reject Application
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

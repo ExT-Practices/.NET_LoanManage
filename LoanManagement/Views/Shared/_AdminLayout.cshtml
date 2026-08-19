@@ -76,10 +76,20 @@
                     <span class="badge bg-emerald ms-auto">Active</span>
                 </a>
 
-                <a class="sidebar-nav-link" href="#loan-applications">
+                <a class="sidebar-nav-link @(currentController == "LoanConfiguration" ? "active" : "")" asp-controller="LoanConfiguration" asp-action="Index">
+                    <i class="bi bi-sliders2"></i>
+                    <span>Loan Configurations</span>
+                    <span class="badge bg-emerald ms-auto">Active</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "LoanApplication" && currentAction == "Create" ? "active" : "")" asp-controller="LoanApplication" asp-action="Create">
+                    <i class="bi bi-file-earmark-plus-fill"></i>
+                    <span>New Loan Application</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "AdminLoanApplication" ? "active" : "")" asp-controller="AdminLoanApplication" asp-action="Index">
                     <i class="bi bi-file-earmark-text-fill"></i>
                     <span>Loan Applications</span>
-                    <span class="badge bg-warning text-dark ms-auto">7 Pending</span>
                 </a>
 
                 <a class="sidebar-nav-link" href="#disbursements">
