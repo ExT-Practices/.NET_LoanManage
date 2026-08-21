@@ -1,0 +1,124 @@
+@model LoanManagement.Models.Customer
+@{
+    ViewData["Title"] = $"Borrower Verification Profile - {Model.FullName}";
+    Layout = "_LoanOfficerLayout";
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-person-vcard me-1"></i> Borrower Verification Profile
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Customer #CUST-@Model.CustomerId</h2>
+        <p class="text-muted mb-0">Identity profile, contact details, residence information, and registration audit.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="LoanVerification" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Verification Queue
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Customer Profile Card -->
+        <div class="card card-admin-custom border-0 shadow-sm mb-4 bg-white">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-table-user bg-emerald-light text-emerald fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                        @(!string.IsNullOrEmpty(Model.FullName) ? Model.FullName.Substring(0, 1).ToUpper() : "C")
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0">@Model.FullName</h5>
+                        <small class="text-muted">Registered Customer ID: #CUST-@Model.CustomerId</small>
+                    </div>
+                </div>
+                <div>
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill"><i class="bi bi-shield-check me-1"></i> Active / Verified Account</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning-subtle text-warning fs-6 px-3 py-2 rounded-pill"><i class="bi bi-hourglass-split me-1"></i> Pending Verification</span>
+                    }
+                </div>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1"><i class="bi bi-person me-1 text-emerald"></i> Full Name</div>
+                            <div class="fs-5 fw-bold text-dark">@Model.FullName</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1"><i class="bi bi-envelope me-1 text-emerald"></i> Email Address</div>
+                            <div class="fs-6 fw-bold text-dark">@Model.Email</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1"><i class="bi bi-telephone me-1 text-emerald"></i> Contact Phone</div>
+                            <div class="fs-6 fw-bold text-dark">@(string.IsNullOrEmpty(Model.PhoneNumber) ? "Not Provided" : Model.PhoneNumber)</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1"><i class="bi bi-calendar-event me-1 text-emerald"></i> Account Registered On</div>
+                            <div class="fs-6 fw-bold text-dark">@Model.CreatedDate.ToString("MMMM dd, yyyy - hh:mm tt")</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1"><i class="bi bi-geo-alt me-1 text-emerald"></i> Physical Residence Address</div>
+                            <div class="fs-6 text-dark font-semibold">
+                                @(string.IsNullOrEmpty(Model.Address) ? "No physical address recorded" : Model.Address)
+                                @(!string.IsNullOrEmpty(Model.City) ? $", {Model.City}" : "")
+                                @(!string.IsNullOrEmpty(Model.State) ? $", {Model.State}" : "")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verification Audit Checklist -->
+                <div class="p-4 rounded-4 bg-emerald-light bg-opacity-20 border border-emerald border-opacity-25 mb-4">
+                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-shield-lock text-emerald me-2"></i> Officer Verification Checklist</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2 text-dark font-semibold">
+                                <i class="bi bi-check-circle-fill text-emerald fs-5"></i> Email Address Verified
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2 text-dark font-semibold">
+                                <i class="bi bi-check-circle-fill text-emerald fs-5"></i> Contact Phone Verified
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2 text-dark font-semibold">
+                                <i class="bi bi-check-circle-fill text-emerald fs-5"></i> Customer Session Validated
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Navigation Footer -->
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a asp-controller="LoanVerification" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Verification Queue
+                    </a>
+                    <a asp-controller="Customer" asp-action="Index" class="btn btn-emerald px-4 py-2 font-semibold">
+                        <i class="bi bi-people me-1"></i> View All Customers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

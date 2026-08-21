@@ -1,0 +1,146 @@
+@model LoanManagement.Models.LoanApplication
+@{
+    ViewData["Title"] = "Apply For Loan";
+    Layout = "_Layout";
+    var loanTypes = ViewBag.LoanTypes as List<LoanManagement.Models.LoanType>;
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-file-earmark-plus-fill me-1"></i> Borrower Loan Portal
+            </div>
+            <h2 class="fw-800 text-dark mb-1">Submit Loan Application</h2>
+            <p class="text-muted mb-0">Select an available loan product, specify your requested amount and tenure, and submit for instant review.</p>
+        </div>
+        <div>
+            <a asp-controller="CustomerLoan" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to My Loans
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white mb-4">
+                <div class="card-header bg-dark text-white p-4 border-0">
+                    <h5 class="fw-bold mb-0 text-white">
+                        <i class="bi bi-shield-check text-emerald me-2"></i> Application Specifications
+                    </h5>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-controller="CustomerLoan" asp-action="Submit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4" role="alert"></div>
+
+                        <!-- Loan Type Selection -->
+                        <div class="mb-4">
+                            <label asp-for="LoanTypeId" class="form-label font-semibold text-dark">
+                                Select Loan Product <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-bank2 text-muted"></i></span>
+                                <select asp-for="LoanTypeId" class="form-select bg-light border-start-0" id="loanTypeSelect" required>
+                                    <option value="">-- Choose Loan Category --</option>
+                                    @if (loanTypes != null && loanTypes.Any())
+                                    {
+                                        foreach (var lt in loanTypes)
+                                        {
+                                            <option value="@lt.LoanTypeId" data-rate="@lt.InterestRate" data-mientenure="@lt.MinTenure" data-maxtenure="@lt.MaxTenure">
+                                                @lt.LoanTypeName (Rate: @lt.InterestRate%)
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <span asp-validation-for="LoanTypeId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Loan Info Alert Badge -->
+                        <div id="loanTypeInfoCard" class="alert alert-info border-0 rounded-3 d-none mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong id="infoTypeName" class="d-block text-dark">Loan Product</strong>
+                                    <small class="text-muted">Allowed Tenure Range: <span id="infoTenureRange" class="fw-bold text-dark">-</span> Months</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-emerald fs-6" id="infoRateBadge">0% p.a.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loan Amount -->
+                        <div class="mb-4">
+                            <label asp-for="LoanAmount" class="form-label font-semibold text-dark">
+                                Requested Loan Amount (₹) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-currency-rupee text-muted"></i></span>
+                                <input asp-for="LoanAmount" type="number" step="1000" min="5000" class="form-control bg-light border-start-0" placeholder="e.g. 250000" required />
+                            </div>
+                            <span asp-validation-for="LoanAmount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Tenure -->
+                        <div class="mb-4">
+                            <label asp-for="Tenure" class="form-label font-semibold text-dark">
+                                Requested Tenure (Months) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-calendar3 text-muted"></i></span>
+                                <input asp-for="Tenure" type="number" min="1" max="360" class="form-control bg-light border-start-0" placeholder="e.g. 24" required />
+                            </div>
+                            <span asp-validation-for="Tenure" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="mb-4">
+                            <label asp-for="Purpose" class="form-label font-semibold text-dark">
+                                Loan Purpose / Remarks
+                            </label>
+                            <textarea asp-for="Purpose" class="form-control bg-light" rows="3" placeholder="Describe how you plan to use this loan..."></textarea>
+                            <span asp-validation-for="Purpose" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+                            <a asp-controller="CustomerLoan" asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-emerald px-5 py-2 font-semibold shadow-sm">
+                                <i class="bi bi-check-circle-fill me-1"></i> Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const select = document.getElementById('loanTypeSelect');
+            const infoCard = document.getElementById('loanTypeInfoCard');
+            const infoName = document.getElementById('infoTypeName');
+            const infoRange = document.getElementById('infoTenureRange');
+            const infoRate = document.getElementById('infoRateBadge');
+
+            select?.addEventListener('change', function () {
+                const opt = this.options[this.selectedIndex];
+                if (this.value) {
+                    const rate = opt.getAttribute('data-rate');
+                    const minT = opt.getAttribute('data-mientenure');
+                    const maxT = opt.getAttribute('data-maxtenure');
+
+                    infoName.innerText = opt.text.split('(')[0];
+                    infoRange.innerText = minT + ' to ' + maxT;
+                    infoRate.innerText = rate + '% p.a.';
+                    infoCard.classList.remove('d-none');
+                } else {
+                    infoCard.classList.add('d-none');
+                }
+            });
+        });
+    </script>
+}

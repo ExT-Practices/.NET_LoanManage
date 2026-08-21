@@ -1,0 +1,151 @@
+@model LoanManagement.Models.LoanApplication
+@{
+    ViewData["Title"] = $"Loan Financial Specs #LND-{Model.ApplicationId}";
+    Layout = "_LoanOfficerLayout";
+    string loanTypeName = ViewBag.LoanTypeName as string ?? "Loan Product";
+
+    // EMI Calculation: E = P * r * (1 + r)^n / ((1 + r)^n - 1)
+    double p = (double)Model.LoanAmount;
+    double rateAnnual = (double)Model.InterestRate;
+    double r = rateAnnual / 12.0 / 100.0;
+    int n = Model.Tenure;
+    double emi = 0;
+    if (r > 0 && n > 0)
+    {
+        emi = (p * r * Math.Pow(1 + r, n)) / (Math.Pow(1 + r, n) - 1);
+    }
+    double totalPayment = emi * n;
+    double totalInterest = totalPayment - p;
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-bank2 me-1"></i> Loan Financial Specification Sheet
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Financial Terms #LND-@Model.ApplicationId</h2>
+        <p class="text-muted mb-0">Financial structure, interest matrix, estimated EMI breakdown, and application terms.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="LoanVerification" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Verification Queue
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card card-admin-custom border-0 shadow-sm mb-4 bg-white">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-sliders text-emerald me-2"></i> Application #LND-@Model.ApplicationId Financial Assessment
+                </h5>
+                <div>
+                    @if (string.Equals(Model.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(Model.Status, "Disbursed", StringComparison.OrdinalIgnoreCase) || string.Equals(Model.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge badge-status badge-active px-3 py-2 fs-6"><i class="bi bi-check-circle me-1"></i> @Model.Status</span>
+                    }
+                    else if (string.Equals(Model.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge badge-status bg-danger-subtle text-danger px-3 py-2 fs-6"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-status badge-pending px-3 py-2 fs-6"><i class="bi bi-hourglass-split me-1"></i> Pending Review</span>
+                    }
+                </div>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <!-- Financial Specs Grid -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1">Loan Category / Product</div>
+                            <div class="fs-5 fw-bold text-emerald">@loanTypeName</div>
+                            <div class="small text-muted mt-1">Product ID: #LT-@Model.LoanTypeId</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1">Requested Loan Amount</div>
+                            <div class="fs-3 fw-extrabold text-primary">₹@Model.LoanAmount.ToString("N0")</div>
+                            <div class="small text-muted mt-1">Principal Capital Requested</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1">Requested Tenure</div>
+                            <div class="fs-5 fw-bold text-dark">@Model.Tenure Months</div>
+                            <div class="small text-muted mt-1">Repayment Schedule Duration</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1">Applicable Interest Rate</div>
+                            <div class="fs-5 fw-bold text-emerald">@Model.InterestRate.ToString("0.##") % p.a.</div>
+                            <div class="small text-muted mt-1">Annualized Interest Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live EMI Schedule Estimate Card -->
+                <div class="p-4 rounded-4 bg-dark text-white mb-4 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary opacity-75 pb-2">
+                        <h6 class="fw-bold text-white mb-0"><i class="bi bi-calculator text-emerald me-2"></i> Calculated EMI & Repayment Projection</h6>
+                        <span class="badge bg-emerald text-dark fw-bold">Live Amortization Estimate</span>
+                    </div>
+                    <div class="row g-3 text-center">
+                        <div class="col-md-4">
+                            <div class="text-white-50 small text-uppercase fw-bold">Monthly EMI Payment</div>
+                            <div class="fs-3 fw-extrabold text-emerald">₹@Math.Round(emi).ToString("N0")</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-white-50 small text-uppercase fw-bold">Total Interest Payable</div>
+                            <div class="fs-4 fw-bold text-info">₹@Math.Round(totalInterest).ToString("N0")</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-white-50 small text-uppercase fw-bold">Total Payable Amount</div>
+                            <div class="fs-4 fw-bold text-white">₹@Math.Round(totalPayment).ToString("N0")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purpose & Dates -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1">Borrowing Purpose / Notes</div>
+                            <div class="text-dark font-semibold">@(string.IsNullOrEmpty(Model.Purpose) ? "No specific notes provided." : Model.Purpose)</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <div class="text-muted small text-uppercase fw-semibold mb-1">Applied Date & Time</div>
+                            <div class="text-dark font-semibold">@Model.AppliedDate.ToString("MMMM dd, yyyy - hh:mm tt")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top gap-2">
+                    <a asp-controller="LoanVerification" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Verification Queue
+                    </a>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="LoanVerification" asp-action="CustomerDetails" asp-route-id="@Model.CustomerId" class="btn btn-outline-dark px-4 py-2 font-semibold">
+                            <i class="bi bi-person-vcard me-1"></i> Borrower Profile
+                        </a>
+                        <a asp-controller="LoanVerification" asp-action="Documents" asp-route-id="@Model.ApplicationId" class="btn btn-emerald px-4 py-2 font-semibold">
+                            <i class="bi bi-folder2-open me-1"></i> View Verification Documents
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

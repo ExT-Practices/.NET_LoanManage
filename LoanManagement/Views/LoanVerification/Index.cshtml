@@ -1,0 +1,236 @@
+@model List<LoanManagement.Models.LoanApplication>
+@{
+    ViewData["Title"] = "Loan Application Verification Queue";
+    Layout = "_LoanOfficerLayout";
+}
+
+<!-- Page Header Banner -->
+<div class="admin-welcome-banner mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="badge-welcome mb-2">
+                <i class="bi bi-shield-check text-warning me-1"></i> Loan Officer Verification Pipeline
+            </div>
+            <h2 class="welcome-title mb-1">Loan Verification Hub</h2>
+            <p class="welcome-subtitle mb-0">Review loan applications, verify borrower profiles, inspect uploaded documents, and audit financial risk terms.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="LoanOfficer" asp-action="Index" class="btn btn-outline-dark btn-sm px-3 bg-white">
+                <i class="bi bi-speedometer2 me-1"></i> Officer Dashboard
+            </a>
+            <a asp-controller="Customer" asp-action="Index" class="btn btn-emerald btn-sm px-3 shadow-sm">
+                <i class="bi bi-people me-1"></i> Borrower Directory
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Total Applications</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count : 0)</h3>
+                    <span class="stat-trend text-primary small"><i class="bi bi-collection me-1"></i> Under Management</span>
+                </div>
+                <div class="stat-icon-wrapper bg-blue-light text-primary">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Pending Review</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count(a => string.Equals(a.Status, "Pending", StringComparison.OrdinalIgnoreCase)) : 0)</h3>
+                    <span class="stat-trend text-warning small"><i class="bi bi-hourglass-split me-1"></i> Requires Verification</span>
+                </div>
+                <div class="stat-icon-wrapper bg-warning-light text-warning">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Approved Loans</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count(a => string.Equals(a.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(a.Status, "Disbursed", StringComparison.OrdinalIgnoreCase) || string.Equals(a.Status, "Active", StringComparison.OrdinalIgnoreCase)) : 0)</h3>
+                    <span class="stat-trend text-emerald small"><i class="bi bi-check-circle me-1"></i> Verified & Active</span>
+                </div>
+                <div class="stat-icon-wrapper bg-emerald-light text-emerald">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Rejected Applications</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count(a => string.Equals(a.Status, "Rejected", StringComparison.OrdinalIgnoreCase)) : 0)</h3>
+                    <span class="stat-trend text-danger small"><i class="bi bi-x-circle me-1"></i> High Risk Flagged</span>
+                </div>
+                <div class="stat-icon-wrapper bg-danger-subtle text-danger">
+                    <i class="bi bi-x-octagon-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card card-admin-custom border-0 shadow-sm mb-4">
+    <div class="card-body p-3 bg-white">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="verificationSearchInput" class="form-control bg-light border-start-0" placeholder="Filter by application ID, customer name, loan product or status...">
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="badge bg-light text-dark border px-3 py-2" id="verificationRecordCounter">
+                    Total Applications: @(Model != null ? Model.Count : 0)
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Verification Queue Table -->
+<div class="card card-admin-custom shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-clipboard-check-fill text-emerald fs-5"></i>
+            <h5 class="fw-bold mb-0 text-dark">Loan Application Verification Queue</h5>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-custom-admin align-middle mb-0" id="verificationTable">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">App ID</th>
+                            <th>Borrower Name</th>
+                            <th>Loan Product</th>
+                            <th>Amount</th>
+                            <th>Tenure</th>
+                            <th>Interest Rate</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4" style="min-width: 280px;">Verification Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var app in Model)
+                        {
+                            var custName = ViewData[$"CustomerName_{app.ApplicationId}"] as string ?? "Borrower";
+                            <tr class="verification-row">
+                                <td class="ps-4"><span class="fw-bold text-dark">#LND-@app.ApplicationId</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-table-user bg-primary-subtle text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+                                            @(!string.IsNullOrEmpty(custName) ? custName.Substring(0, 1).ToUpper() : "B")
+                                        </div>
+                                        <div>
+                                            <a asp-controller="LoanVerification" asp-action="CustomerDetails" asp-route-id="@app.CustomerId" class="fw-bold text-dark text-decoration-none hover-emerald">
+                                                @custName
+                                            </a>
+                                            <div class="small text-muted">ID: #CUST-@app.CustomerId</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border px-3 py-2">
+                                        <i class="bi bi-bank2 text-emerald me-1"></i> Loan Product #@app.LoanTypeId
+                                    </span>
+                                </td>
+                                <td><span class="fw-bold text-emerald fs-6">₹@app.LoanAmount.ToString("N0")</span></td>
+                                <td class="text-dark fw-semibold">@app.Tenure Months</td>
+                                <td class="text-dark">@app.InterestRate.ToString("0.##")% p.a.</td>
+                                <td class="text-muted small">@app.AppliedDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @if (string.Equals(app.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(app.Status, "Disbursed", StringComparison.OrdinalIgnoreCase) || string.Equals(app.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> @app.Status</span>
+                                    }
+                                    else if (string.Equals(app.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge badge-status bg-danger-subtle text-danger"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-status badge-pending"><i class="bi bi-hourglass-split me-1"></i> Pending Review</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-controller="LoanVerification" asp-action="Details" asp-route-id="@app.ApplicationId" class="btn btn-outline-info btn-sm px-2 py-1" title="Overview & Details">
+                                            <i class="bi bi-eye"></i> Details
+                                        </a>
+                                        <a asp-controller="LoanVerification" asp-action="CustomerDetails" asp-route-id="@app.CustomerId" class="btn btn-outline-dark btn-sm px-2 py-1" title="Borrower Profile">
+                                            <i class="bi bi-person-vcard"></i> Borrower
+                                        </a>
+                                        <a asp-controller="LoanVerification" asp-action="LoanDetails" asp-route-id="@app.ApplicationId" class="btn btn-outline-primary btn-sm px-2 py-1" title="Financial Terms">
+                                            <i class="bi bi-bank2"></i> Loan Specs
+                                        </a>
+                                        <a asp-controller="LoanVerification" asp-action="Documents" asp-route-id="@app.ApplicationId" class="btn btn-outline-emerald btn-sm px-2 py-1" title="Attached Documents">
+                                            <i class="bi bi-folder2-open"></i> Documents
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 px-4">
+                <div class="bg-emerald-light text-emerald rounded-circle d-inline-block p-4 mb-3">
+                    <i class="bi bi-inbox fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">No Loan Applications Found</h5>
+                <p class="text-muted small mb-0">There are currently no loan applications in the verification queue.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('verificationSearchInput')?.addEventListener('keyup', function () {
+            const filter = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#verificationTable tbody tr.verification-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(filter)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const counter = document.getElementById('verificationRecordCounter');
+            if (counter) {
+                counter.textContent = 'Visible Applications: ' + visibleCount;
+            }
+        });
+    </script>
+}

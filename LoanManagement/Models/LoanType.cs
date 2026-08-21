@@ -22,6 +22,9 @@ namespace LoanManagement.Models
         [Required]
         public int MaxTenure { get; set; }
 
+        [Required]
+        public int MinTenure { get; set; }
+
         public decimal? ProcessingFee { get; set; }
 
         public string? Description { get; set; }

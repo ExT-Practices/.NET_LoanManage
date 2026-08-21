@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1125 >>
+stream
+BT /F1 20 Tf 241.5 790 Td (ClinicCare) Tj ET
+BT /F1 12 Tf 230.3 766 Td (Medical Prescription) Tj ET
+0.75 w 50 740 m 545 740 l S
+BT /F1 11 Tf 50 706 Td (Patient: Yug sarvaliya) Tj ET
+BT /F1 11 Tf 50 684 Td (Doctor: Dr. Rajesh Sharma) Tj ET
+BT /F1 11 Tf 50 662 Td (Date: 08 Jun 2026) Tj ET
+BT /F1 12 Tf 50 626 Td (Symptoms) Tj ET
+BT /F1 10 Tf 50 608 Td (Fever for 3 days, headache, body pain, weakness, mild cough.) Tj ET
+BT /F1 12 Tf 50 581 Td (Diagnosis) Tj ET
+BT /F1 10 Tf 50 563 Td (Viral Fever with Upper Respiratory Tract Infection \(URTI\).) Tj ET
+BT /F1 12 Tf 50 536 Td (Medicines) Tj ET
+BT /F1 10 Tf 50 518 Td (Paracetamol 650mg - 1 Tablet after food - 3 times daily for 5 days Cetirizine 10mg - 1) Tj ET
+BT /F1 10 Tf 50 503 Td (Tablet at night for 5 days Azithromycin 500mg - 1 Tablet after breakfast for 3 days) Tj ET
+BT /F1 10 Tf 50 488 Td (ORS Solution - Drink 2-3 liters daily) Tj ET
+BT /F1 12 Tf 50 461 Td (Doctor Notes) Tj ET
+BT /F1 10 Tf 50 443 Td (Take adequate rest and drink plenty of fluids. Avoid cold drinks and oily food. Follow) Tj ET
+BT /F1 10 Tf 50 428 Td (up after 5 days if symptoms persist.) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1488
+%%EOF

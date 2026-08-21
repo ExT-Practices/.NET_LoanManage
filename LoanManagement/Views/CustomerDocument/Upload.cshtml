@@ -1,0 +1,192 @@
+@{
+    ViewData["Title"] = "Upload Application Documents";
+    Layout = "_Layout";
+    int applicationId = ViewBag.ApplicationId != null ? Convert.ToInt32(ViewBag.ApplicationId) : 0;
+}
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="card border-0 rounded-4 shadow-lg mb-4 text-white overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #065f46 100%);">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-emerald bg-opacity-20 text-emerald mb-3 border border-emerald border-opacity-25 small fw-semibold">
+                <i class="bi bi-cloud-arrow-up-fill"></i> Secure Verification Vault
+            </div>
+            <h1 class="display-6 fw-800 text-white mb-2">Upload Documents for Application <span class="text-emerald">#APP-@applicationId</span></h1>
+            <p class="text-white-50 lead fs-6 mb-0">
+                Please attach official copies of your identity, address, and income verification documents. Supported formats: PDF, PNG, JPG, JPEG (Max 10MB per file).
+            </p>
+        </div>
+    </div>
+
+    <!-- Upload Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm rounded-4 bg-white mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-file-earmark-plus text-emerald me-2"></i> Document Selection Sheet
+                    </h5>
+                    <a asp-controller="CustomerDocument" asp-action="Index" asp-route-applicationId="@applicationId" class="btn btn-outline-secondary btn-sm px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Documents List
+                    </a>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-controller="CustomerDocument" asp-action="Upload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="ApplicationId" value="@applicationId" />
+
+                        <!-- Mandatory / Primary Identity Documents -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                <i class="bi bi-person-vcard text-primary me-2"></i> 1. Primary Identity & Tax Proofs
+                            </h6>
+                            <div class="row g-4">
+                                <!-- Aadhaar Card -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="AadhaarCard" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-card-heading text-emerald fs-5 me-2"></i> Aadhaar Card Copy
+                                        </label>
+                                        <input type="file" class="form-control" id="AadhaarCard" name="AadhaarCard" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Front & back side scan (PDF, JPG, PNG).</div>
+                                    </div>
+                                </div>
+
+                                <!-- PAN Card -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="PANCard" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-credit-card-2-front text-emerald fs-5 me-2"></i> PAN Card Copy
+                                        </label>
+                                        <input type="file" class="form-control" id="PANCard" name="PANCard" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Clear color copy of PAN card.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Residence & Income Proofs -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                <i class="bi bi-geo-alt text-info me-2"></i> 2. Address & Income Verification
+                            </h6>
+                            <div class="row g-4">
+                                <!-- Address Proof -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="AddressProof" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-house-door text-info fs-5 me-2"></i> Address Proof
+                                        </label>
+                                        <input type="file" class="form-control" id="AddressProof" name="AddressProof" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Electricity Bill / Electricity / Passport / Voter ID.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Income Proof -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="IncomeProof" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-cash-stack text-info fs-5 me-2"></i> Income Proof (ITR / Form 16)
+                                        </label>
+                                        <input type="file" class="form-control" id="IncomeProof" name="IncomeProof" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Latest IT Returns or Form 16 copy.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial & Banking Documents -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                <i class="bi bi-bank text-warning me-2"></i> 3. Bank & Employment Records
+                            </h6>
+                            <div class="row g-4">
+                                <!-- Bank Statement -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="BankStatement" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-file-earmark-spreadsheet text-warning fs-5 me-2"></i> Bank Statement (Last 6 Months)
+                                        </label>
+                                        <input type="file" class="form-control" id="BankStatement" name="BankStatement" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Official e-statement or passbook scan.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Salary Slip -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="SalarySlip" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-receipt text-warning fs-5 me-2"></i> Salary Slips (Last 3 Months)
+                                        </label>
+                                        <input type="file" class="form-control" id="SalarySlip" name="SalarySlip" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Recent payslips issued by employer.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Employment Proof -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="EmploymentProof" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-briefcase text-warning fs-5 me-2"></i> Employment Proof
+                                        </label>
+                                        <input type="file" class="form-control" id="EmploymentProof" name="EmploymentProof" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Offer letter, Employee ID card, or HR certificate.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Property Documents -->
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light-subtle h-100 hover-shadow transition">
+                                        <label for="PropertyDocuments" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-building text-warning fs-5 me-2"></i> Property / Collateral Documents
+                                        </label>
+                                        <input type="file" class="form-control" id="PropertyDocuments" name="PropertyDocuments" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Property deed or asset papers (if collateral loan).</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Other Supporting Documents & Remarks -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                <i class="bi bi-paperclip text-secondary me-2"></i> 4. Other Documents & Additional Notes
+                            </h6>
+                            <div class="row g-4">
+                                <!-- Other Documents -->
+                                <div class="col-12">
+                                    <div class="p-3 border rounded-3 bg-light-subtle hover-shadow transition">
+                                        <label for="OtherDocuments" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-file-earmark-plus text-secondary fs-5 me-2"></i> Other Supporting Documents
+                                        </label>
+                                        <input type="file" class="form-control" id="OtherDocuments" name="OtherDocuments" accept=".pdf,.png,.jpg,.jpeg">
+                                        <div class="form-text small text-muted">Any additional document requested by verification officer.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Remarks -->
+                                <div class="col-12">
+                                    <div class="p-3 border rounded-3 bg-light-subtle">
+                                        <label for="Remarks" class="form-label font-semibold text-dark d-flex align-items-center">
+                                            <i class="bi bi-chat-left-text text-emerald fs-5 me-2"></i> Remarks / Additional Notes for Loan Officer
+                                        </label>
+                                        <textarea class="form-control" id="Remarks" name="Remarks" rows="3" placeholder="Enter any notes or context regarding the uploaded documents..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+                            <a asp-controller="CustomerDocument" asp-action="Index" asp-route-applicationId="@applicationId" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-emerald btn-lg px-5 py-2 font-semibold shadow-sm">
+                                <i class="bi bi-cloud-arrow-up-fill me-2"></i> Upload Selected Documents
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

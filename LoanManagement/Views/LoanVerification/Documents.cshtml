@@ -1,0 +1,153 @@
+@model List<LoanManagement.Models.LoanDocument>
+@{
+    ViewData["Title"] = "Application Verification Documents";
+    Layout = "_LoanOfficerLayout";
+    int applicationId = ViewBag.ApplicationId != null ? Convert.ToInt32(ViewBag.ApplicationId) : 0;
+}
+
+<!-- Page Header Banner -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-folder-check me-1"></i> Document Verification Vault
+        </div>
+        <h2 class="fw-800 text-dark mb-1">Documents for Application #LND-@applicationId</h2>
+        <p class="text-muted mb-0">Inspect uploaded identification, tax records, bank statements, and verification documents.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="LoanVerification" asp-action="Details" asp-route-id="@applicationId" class="btn btn-outline-emerald px-4 py-2 font-semibold">
+            <i class="bi bi-eye me-1"></i> Application Details
+        </a>
+        <a asp-controller="LoanVerification" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Verification Queue
+        </a>
+    </div>
+</div>
+
+<!-- Summary Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Total Attached Files</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count : 0)</h3>
+                    <span class="stat-trend text-primary small"><i class="bi bi-files me-1"></i> Uploaded Documents</span>
+                </div>
+                <div class="stat-icon-wrapper bg-blue-light text-primary">
+                    <i class="bi bi-folder-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Pending Review</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count(d => string.Equals(d.Status, "Pending", StringComparison.OrdinalIgnoreCase)) : 0)</h3>
+                    <span class="stat-trend text-warning small"><i class="bi bi-clock me-1"></i> Under Verification</span>
+                </div>
+                <div class="stat-icon-wrapper bg-warning-light text-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="stat-label">Verified Documents</span>
+                    <h3 class="stat-value text-dark mb-1">@(Model != null ? Model.Count(d => string.Equals(d.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Status, "Verified", StringComparison.OrdinalIgnoreCase)) : 0)</h3>
+                    <span class="stat-trend text-emerald small"><i class="bi bi-check-circle me-1"></i> Verified & Audited</span>
+                </div>
+                <div class="stat-icon-wrapper bg-emerald-light text-emerald">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Documents Verification Table -->
+<div class="card card-admin-custom shadow-sm mb-4 bg-white">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold text-dark mb-0">
+            <i class="bi bi-file-earmark-text text-emerald me-2"></i> Document Verification Sheet #LND-@applicationId
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-custom-admin align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Doc ID</th>
+                            <th>Document Type</th>
+                            <th>File Name</th>
+                            <th>Uploaded Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                            <th class="text-end pe-4">Inspection Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model)
+                        {
+                            <tr>
+                                <td class="ps-4"><span class="fw-bold text-dark">#DOC-@doc.DocumentId</span></td>
+                                <td>
+                                    <span class="badge bg-light text-dark border px-3 py-2">
+                                        <i class="bi bi-file-earmark-check text-primary me-1"></i> @doc.DocumentType
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark text-truncate" style="max-width: 240px;" title="@doc.FileName">
+                                        <i class="bi bi-paperclip me-1 text-muted"></i> @doc.FileName
+                                    </div>
+                                </td>
+                                <td class="text-muted small">@doc.UploadedDate.ToString("MMM dd, yyyy - hh:mm tt")</td>
+                                <td>
+                                    @if (string.Equals(doc.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(doc.Status, "Verified", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge badge-status badge-active"><i class="bi bi-check-circle me-1"></i> Verified</span>
+                                    }
+                                    else if (string.Equals(doc.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge badge-status bg-danger-subtle text-danger"><i class="bi bi-x-circle me-1"></i> Flagged / Rejected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-status badge-pending"><i class="bi bi-hourglass-split me-1"></i> Pending Verification</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">
+                                    @(string.IsNullOrEmpty(doc.Remarks) ? "—" : doc.Remarks)
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-controller="CustomerDocument" asp-action="Download" asp-route-id="@doc.DocumentId" class="btn btn-emerald btn-sm px-3 font-semibold" title="Download Document File">
+                                        <i class="bi bi-download me-1"></i> Download File
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 px-4">
+                <div class="bg-emerald-light text-emerald rounded-circle d-inline-block p-4 mb-3">
+                    <i class="bi bi-folder-x fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">No Documents Uploaded for Application #LND-@applicationId</h5>
+                <p class="text-muted small mb-0">The borrower has not uploaded any verification files for this loan application yet.</p>
+            </div>
+        }
+    </div>
+</div>

@@ -122,7 +122,7 @@ namespace LoanManagement.Controllers
                             }
                             else
                             {
-                                return RedirectToAction("Index", "Home");
+                                return RedirectToAction("Index", "CustomerLoan");
                             }
                         }
                     }

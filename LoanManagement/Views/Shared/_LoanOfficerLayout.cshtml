@@ -69,9 +69,21 @@
 
                 <div class="nav-section-title mt-4">BORROWER VERIFICATION</div>
 
+                <a class="sidebar-nav-link @(currentController == "LoanVerification" ? "active" : "")" asp-controller="LoanVerification" asp-action="Index">
+                    <i class="bi bi-shield-check text-emerald"></i>
+                    <span>Loan Verification</span>
+                    <span class="badge bg-emerald ms-auto">Queue</span>
+                </a>
+
                 <a class="sidebar-nav-link @(currentController == "Customer" ? "active" : "")" asp-controller="Customer" asp-action="Index">
                     <i class="bi bi-person-vcard-fill"></i>
                     <span>Borrowers Directory</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "LoanDocument" ? "active" : "")" asp-controller="LoanDocument" asp-action="Index">
+                    <i class="bi bi-folder-symlink-fill"></i>
+                    <span>Document Verification</span>
+                    <span class="badge bg-emerald ms-auto">Portal</span>
                 </a>
 
                 <div class="nav-section-title mt-4">RULES & CONFIGURATION</div>

@@ -1,0 +1,346 @@
+@model List<LoanManagement.Models.LoanApplication>
+@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "My Customer Loan Portal";
+    Layout = "_Layout";
+    var userName = ViewBag.CustomerName as string ?? Context.Session.GetString("UserName") ?? "Valued Customer";
+    var userEmail = ViewBag.CustomerEmail as string ?? Context.Session.GetString("UserEmail") ?? "";
+    var loanTypes = ViewBag.LoanTypes as List<LoanManagement.Models.LoanType>;
+}
+
+<div class="container py-4">
+    <div class="card border-0 rounded-4 shadow-lg mb-4 text-white overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #064e3b 100%);">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-emerald bg-opacity-20 text-emerald mb-3 border border-emerald border-opacity-25 small fw-semibold">
+                        <i class="bi bi-person-check-fill"></i> Logged-in Customer Account
+                    </div>
+                    <h1 class="display-6 fw-800 text-white mb-2">Welcome, <span class="text-emerald">@userName</span></h1>
+                    <p class="text-white-50 lead fs-6 mb-4">
+                        @(!string.IsNullOrEmpty(userEmail) ? userEmail + " | " : "")View your real-time loan applications, track approval status, and submit new borrow requests online.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="CustomerLoan" asp-action="Create" class="btn btn-emerald btn-lg px-4 py-2 font-semibold">
+                            <i class="bi bi-plus-circle-fill me-2"></i> Apply For New Loan
+                        </a>
+                        <a href="#customerEmiCalculator" class="btn btn-outline-light btn-lg px-4 py-2 font-semibold rounded-3">
+                            <i class="bi bi-calculator me-2"></i> Live EMI Calculator
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center text-lg-end">
+                    <div class="p-3 rounded-4 bg-white bg-opacity-10 backdrop-blur d-inline-block text-start border border-white border-opacity-10 shadow-sm" style="min-width: 240px;">
+                        <div class="small text-white-50 text-uppercase fw-bold mb-1">Total Loan Applications</div>
+                        <div class="fs-2 fw-800 text-emerald">@(Model != null ? Model.Count : 0)</div>
+                        <div class="small text-white-50"><i class="bi bi-clock-history me-1 text-emerald"></i> Live Real-Time Data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Total Applications</span>
+                    <div class="bg-primary-subtle text-primary rounded-circle p-2 fs-6">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                    </div>
+                </div>
+                <div class="fs-3 fw-800 text-dark">@(Model != null ? Model.Count : 0)</div>
+                <small class="text-muted">Submitted Requests</small>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Active / Approved</span>
+                    <div class="bg-emerald-light text-emerald rounded-circle p-2 fs-6">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+                <div class="fs-3 fw-800 text-emerald">@(Model != null ? Model.Count(a => a.Status == "Approved" || a.Status == "Disbursed" || a.Status == "Active") : 0)</div>
+                <small class="text-emerald fw-semibold"><i class="bi bi-shield-check me-1"></i> Active Loans</small>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Pending Under Review</span>
+                    <div class="bg-warning-subtle text-warning rounded-circle p-2 fs-6">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                </div>
+                <div class="fs-3 fw-800 text-dark">@(Model != null ? Model.Count(a => a.Status == "Pending") : 0)</div>
+                <small class="text-warning fw-semibold">Under Officer Review</small>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Total Amount</span>
+                    <div class="bg-info-subtle text-info rounded-circle p-2 fs-6">
+                        <i class="bi bi-currency-rupee"></i>
+                    </div>
+                </div>
+                <div class="fs-4 fw-800 text-dark">₹ @(Model != null ? Model.Where(a => a.Status != "Rejected").Sum(a => a.LoanAmount).ToString("N0") : "0")</div>
+                <small class="text-muted">Total Requested Value</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars text-emerald me-2"></i> My Loan Applications</h5>
+            <a asp-controller="CustomerLoan" asp-action="Create" class="btn btn-emerald btn-sm px-3">
+                <i class="bi bi-plus-lg me-1"></i> Apply For Loan
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-uppercase small text-muted">
+                            <tr>
+                                <th class="ps-4">App ID</th>
+                                <th>Loan Product ID</th>
+                                <th>Loan Amount</th>
+                                <th>Tenure</th>
+                                <th>Interest Rate</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var app in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">#APP-@app.ApplicationId</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi bi-bank2 me-1 text-emerald"></i> Loan Product #@app.LoanTypeId
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-emerald fs-6">₹ @app.LoanAmount.ToString("N0")</td>
+                                    <td class="text-muted">@app.Tenure Months</td>
+                                    <td class="text-muted">@app.InterestRate % p.a.</td>
+                                    <td class="text-muted small">@app.AppliedDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @if (app.Status == "Approved" || app.Status == "Disbursed" || app.Status == "Active")
+                                        {
+                                            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i> @app.Status</span>
+                                        }
+                                        else if (app.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill"><i class="bi bi-hourglass-split me-1"></i> Pending Review</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex gap-2">
+                                            <a asp-controller="CustomerLoan" asp-action="Status" asp-route-id="@app.ApplicationId" class="btn btn-outline-emerald btn-sm px-3">
+                                                <i class="bi bi-eye me-1"></i> Details
+                                            </a>
+                                            <a asp-controller="CustomerDocument" asp-action="Index" asp-route-applicationId="@app.ApplicationId" class="btn btn-outline-primary btn-sm px-3" title="Manage Application Documents">
+                                                <i class="bi bi-file-earmark-arrow-up me-1"></i> Documents
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm px-3 open-delete-modal" data-appid="@app.ApplicationId" title="Delete Loan Application">
+                                                <i class="bi bi-trash me-1"></i> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 px-4">
+                    <div class="bg-emerald-light text-emerald rounded-circle d-inline-block p-4 mb-3">
+                        <i class="bi bi-folder-x fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-1">No Loan Applications Found</h5>
+                    <p class="text-muted small mb-3">You haven't submitted any loan applications yet. Start by applying for a loan online.</p>
+                    <a asp-controller="CustomerLoan" asp-action="Create" class="btn btn-emerald px-4 py-2 font-semibold">
+                        <i class="bi bi-rocket-takeoff-fill me-2"></i> Submit Your First Application
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white" id="customerEmiCalculator">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-calculator-fill text-emerald me-2"></i> Live EMI Calculator</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-7">
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label font-semibold text-dark mb-0">Loan Amount (₹)</label>
+                            <span class="badge bg-light text-dark fs-6 border px-3 py-1" id="calcAmountLabel">₹ 5,00,000</span>
+                        </div>
+                        <input type="range" class="form-range" id="calcAmountSlider" min="25000" max="5000000" step="25000" value="500000">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>₹25,000</span>
+                            <span>₹50,00,000</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label font-semibold text-dark mb-0">Interest Rate (% p.a.)</label>
+                            <span class="badge bg-light text-dark fs-6 border px-3 py-1" id="calcRateLabel">10.5 %</span>
+                        </div>
+                        <input type="range" class="form-range" id="calcRateSlider" min="5" max="24" step="0.25" value="10.5">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>5 %</span>
+                            <span>24 %</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label font-semibold text-dark mb-0">Loan Tenure (Months)</label>
+                            <span class="badge bg-light text-dark fs-6 border px-3 py-1" id="calcTenureLabel">36 Months</span>
+                        </div>
+                        <input type="range" class="form-range" id="calcTenureSlider" min="6" max="120" step="6" value="36">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>6 Months</span>
+                            <span>120 Months</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="p-4 rounded-4 bg-dark text-white text-center shadow-sm">
+                        <div class="text-white-50 small text-uppercase fw-bold mb-1">Estimated Monthly EMI</div>
+                        <div class="display-6 fw-800 text-emerald mb-3" id="calcEmiOutput">₹ 16,254</div>
+                        <hr class="border-secondary opacity-25">
+                        <div class="d-flex justify-content-between text-start small mb-2">
+                            <span class="text-white-50">Principal Amount:</span>
+                            <span class="fw-bold text-white" id="calcPrincipalOutput">₹ 5,00,000</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-start small mb-2">
+                            <span class="text-white-50">Total Interest Payable:</span>
+                            <span class="fw-bold text-emerald" id="calcInterestOutput">₹ 85,144</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-start small mb-3">
+                            <span class="text-white-50">Total Payment:</span>
+                            <span class="fw-bold text-white" id="calcTotalOutput">₹ 5,85,144</span>
+                        </div>
+                        <a asp-controller="CustomerLoan" asp-action="Create" class="btn btn-emerald w-100 font-semibold py-2">
+                            Apply For Loan Now <i class="bi bi-arrow-right me-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal Popup -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-danger text-white border-0 py-3">
+                <h5 class="modal-title fw-bold m-0 text-white" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Application Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="bg-danger-subtle text-danger rounded-circle d-inline-block p-3 mb-3">
+                    <i class="bi bi-trash-fill fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Are you sure you want to delete this loan application?</h5>
+                <p class="text-muted small mb-0" id="deleteModalAppInfo">Application #APP-0 will be permanently removed.</p>
+            </div>
+            <div class="modal-footer bg-light border-0 px-4 py-3 justify-content-between">
+                <button type="button" class="btn btn-outline-secondary px-4 py-2" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <form id="deleteModalForm" asp-controller="CustomerLoan" asp-action="Delete" method="post">
+                    <input type="hidden" id="deleteModalAppId" name="id" value="" />
+                    <button type="submit" class="btn btn-danger px-4 py-2 font-semibold shadow-sm">
+                        <i class="bi bi-trash me-1"></i> Yes, Delete Application
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Delete Modal Handling
+            const deleteButtons = document.querySelectorAll('.open-delete-modal');
+            const deleteModalEl = document.getElementById('deleteModal');
+            const deleteModalAppId = document.getElementById('deleteModalAppId');
+            const deleteModalAppInfo = document.getElementById('deleteModalAppInfo');
+
+            deleteButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const appId = this.getAttribute('data-appid');
+                    if (deleteModalAppId) deleteModalAppId.value = appId;
+                    if (deleteModalAppInfo) deleteModalAppInfo.innerText = `Loan Application #APP-${appId} will be permanently removed from your account.`;
+                    const bsModal = new bootstrap.Modal(deleteModalEl);
+                    bsModal.show();
+                });
+            });
+
+            // EMI Calculator
+            const amountSlider = document.getElementById('calcAmountSlider');
+            const rateSlider = document.getElementById('calcRateSlider');
+            const tenureSlider = document.getElementById('calcTenureSlider');
+
+            const amountLabel = document.getElementById('calcAmountLabel');
+            const rateLabel = document.getElementById('calcRateLabel');
+            const tenureLabel = document.getElementById('calcTenureLabel');
+
+            const emiOutput = document.getElementById('calcEmiOutput');
+            const principalOutput = document.getElementById('calcPrincipalOutput');
+            const interestOutput = document.getElementById('calcInterestOutput');
+            const totalOutput = document.getElementById('calcTotalOutput');
+
+            function calculateEmi() {
+                const P = parseFloat(amountSlider.value);
+                const r = parseFloat(rateSlider.value) / 12 / 100;
+                const n = parseInt(tenureSlider.value);
+
+                amountLabel.innerText = '₹ ' + P.toLocaleString('en-IN');
+                rateLabel.innerText = rateSlider.value + ' %';
+                tenureLabel.innerText = n + ' Months';
+
+                const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                const totalPayment = emi * n;
+                const totalInterest = totalPayment - P;
+
+                emiOutput.innerText = '₹ ' + Math.round(emi).toLocaleString('en-IN');
+                principalOutput.innerText = '₹ ' + Math.round(P).toLocaleString('en-IN');
+                interestOutput.innerText = '₹ ' + Math.round(totalInterest).toLocaleString('en-IN');
+                totalOutput.innerText = '₹ ' + Math.round(totalPayment).toLocaleString('en-IN');
+            }
+
+            amountSlider?.addEventListener('input', calculateEmi);
+            rateSlider?.addEventListener('input', calculateEmi);
+            tenureSlider?.addEventListener('input', calculateEmi);
+
+            calculateEmi();
+        });
+    </script>
+}

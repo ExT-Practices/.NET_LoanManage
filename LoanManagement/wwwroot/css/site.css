@@ -886,3 +886,121 @@ body {
         margin-left: 0 !important;
     }
 }
+
+/* ==========================================================================
+   NUMBERED STEPPER PROGRESS BAR STYLES
+   ========================================================================== */
+.doc-stepper-wrapper {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.25rem 1.25rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+}
+
+.doc-stepper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    min-width: 960px;
+    padding: 0 1rem;
+}
+
+.doc-stepper-line-bg {
+    position: absolute;
+    top: 24px;
+    left: 45px;
+    right: 45px;
+    height: 4px;
+    background: #e2e8f0;
+    z-index: 1;
+    border-radius: 2px;
+}
+
+.doc-stepper-line-active {
+    position: absolute;
+    top: 24px;
+    left: 45px;
+    height: 4px;
+    background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+    z-index: 2;
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.doc-step-item {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: none !important;
+    background: transparent;
+    border: none;
+    padding: 0;
+    transition: all 0.25s ease;
+    width: 90px;
+}
+
+.doc-step-number {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    color: #64748b;
+    font-weight: 800;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.doc-step-item:hover .doc-step-number {
+    border-color: #10b981;
+    color: #10b981;
+    transform: translateY(-3px) scale(1.08);
+}
+
+.doc-step-item.active .doc-step-number {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.25), 0 8px 16px rgba(16, 185, 129, 0.3);
+    transform: scale(1.15);
+}
+
+.doc-step-item.completed .doc-step-number {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+.doc-step-title {
+    margin-top: 0.65rem;
+    font-size: 0.775rem;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+.doc-step-item.active .doc-step-title {
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.doc-step-status-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 50px;
+    margin-top: 0.3rem;
+}

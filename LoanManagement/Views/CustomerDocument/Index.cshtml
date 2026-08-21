@@ -1,0 +1,228 @@
+@model List<LoanManagement.Models.LoanDocument>
+@{
+    ViewData["Title"] = "Application Documents";
+    Layout = "_Layout";
+    int applicationId = ViewBag.ApplicationId != null ? Convert.ToInt32(ViewBag.ApplicationId) : 0;
+}
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="card border-0 rounded-4 shadow-lg mb-4 text-white overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-info bg-opacity-20 text-info mb-3 border border-info border-opacity-25 small fw-semibold">
+                        <i class="bi bi-file-earmark-text-fill"></i> Loan Application Documents
+                    </div>
+                    <h1 class="display-6 fw-800 text-white mb-2">Documents for Application <span class="text-info">#APP-@applicationId</span></h1>
+                    <p class="text-white-50 lead fs-6 mb-4">
+                        Upload and manage required identification, financial statements, and verification documents to accelerate loan approval.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="CustomerDocument" asp-action="Upload" asp-route-applicationId="@applicationId" class="btn btn-emerald btn-lg px-4 py-2 font-semibold">
+                            <i class="bi bi-cloud-arrow-up-fill me-2"></i> Upload New Documents
+                        </a>
+                        <a asp-controller="CustomerLoan" asp-action="Status" asp-route-id="@applicationId" class="btn btn-outline-light btn-lg px-4 py-2 font-semibold rounded-3">
+                            <i class="bi bi-eye me-2"></i> View Application Details
+                        </a>
+                        <a asp-controller="CustomerLoan" asp-action="Index" class="btn btn-outline-light btn-lg px-4 py-2 font-semibold rounded-3">
+                            <i class="bi bi-arrow-left me-2"></i> Back to My Loans
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center text-lg-end">
+                    <div class="p-3 rounded-4 bg-white bg-opacity-10 backdrop-blur d-inline-block text-start border border-white border-opacity-10 shadow-sm" style="min-width: 240px;">
+                        <div class="small text-white-50 text-uppercase fw-bold mb-1">Total Documents</div>
+                        <div class="fs-2 fw-800 text-info">@(Model != null ? Model.Count : 0)</div>
+                        <div class="small text-white-50"><i class="bi bi-shield-check me-1 text-info"></i> Secure Verification Vault</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Total Uploaded</span>
+                    <div class="bg-primary-subtle text-primary rounded-circle p-2 fs-6">
+                        <i class="bi bi-file-earmark-check-fill"></i>
+                    </div>
+                </div>
+                <div class="fs-3 fw-800 text-dark">@(Model != null ? Model.Count : 0)</div>
+                <small class="text-muted">Uploaded Files</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Pending Verification</span>
+                    <div class="bg-warning-subtle text-warning rounded-circle p-2 fs-6">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+                <div class="fs-3 fw-800 text-warning">@(Model != null ? Model.Count(d => string.Equals(d.Status, "Pending", StringComparison.OrdinalIgnoreCase)) : 0)</div>
+                <small class="text-warning fw-semibold">Under Verification</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Verified / Approved</span>
+                    <div class="bg-emerald-light text-emerald rounded-circle p-2 fs-6">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+                <div class="fs-3 fw-800 text-emerald">@(Model != null ? Model.Count(d => string.Equals(d.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Status, "Verified", StringComparison.OrdinalIgnoreCase)) : 0)</div>
+                <small class="text-emerald fw-semibold">Verified Documents</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents Table / Cards -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-folder2-open text-info me-2"></i> Attached Documents</h5>
+            <a asp-controller="CustomerDocument" asp-action="Upload" asp-route-applicationId="@applicationId" class="btn btn-emerald btn-sm px-3">
+                <i class="bi bi-plus-lg me-1"></i> Add Documents
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-uppercase small text-muted">
+                            <tr>
+                                <th class="ps-4">Doc ID</th>
+                                <th>Document Type</th>
+                                <th>File Name</th>
+                                <th>Uploaded Date</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">#DOC-@doc.DocumentId</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-3 py-2">
+                                            <i class="bi bi-file-earmark-text text-primary me-1"></i> @doc.DocumentType
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark text-truncate" style="max-width: 220px;" title="@doc.FileName">
+                                            <i class="bi bi-paperclip me-1 text-muted"></i> @doc.FileName
+                                        </div>
+                                    </td>
+                                    <td class="text-muted small">@doc.UploadedDate.ToString("MMM dd, yyyy - hh:mm tt")</td>
+                                    <td>
+                                        @if (string.Equals(doc.Status, "Approved", StringComparison.OrdinalIgnoreCase) || string.Equals(doc.Status, "Verified", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i> Approved</span>
+                                        }
+                                        else if (string.Equals(doc.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill"><i class="bi bi-hourglass-split me-1"></i> Pending Review</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted small">
+                                        @(string.IsNullOrEmpty(doc.Remarks) ? "—" : doc.Remarks)
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex gap-2">
+                                            <a asp-controller="CustomerDocument" asp-action="Download" asp-route-id="@doc.DocumentId" class="btn btn-outline-primary btn-sm px-3" title="Download Document">
+                                                <i class="bi bi-download me-1"></i> Download
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm px-3 open-delete-doc-modal" data-docid="@doc.DocumentId" data-docname="@doc.DocumentType (@doc.FileName)" title="Delete Document">
+                                                <i class="bi bi-trash me-1"></i> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 px-4">
+                    <div class="bg-info-subtle text-info rounded-circle d-inline-block p-4 mb-3">
+                        <i class="bi bi-cloud-arrow-up fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-1">No Documents Uploaded Yet</h5>
+                    <p class="text-muted small mb-3">Upload your identity proof, income statements, and address verification files for Application #APP-@applicationId.</p>
+                    <a asp-controller="CustomerDocument" asp-action="Upload" asp-route-applicationId="@applicationId" class="btn btn-emerald px-4 py-2 font-semibold">
+                        <i class="bi bi-cloud-arrow-up-fill me-2"></i> Upload Verification Documents Now
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Document Confirmation Modal -->
+<div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-danger text-white border-0 py-3">
+                <h5 class="modal-title fw-bold m-0 text-white" id="deleteDocModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Document Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="bg-danger-subtle text-danger rounded-circle d-inline-block p-3 mb-3">
+                    <i class="bi bi-file-earmark-x-fill fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Delete this document?</h5>
+                <p class="text-muted small mb-0" id="deleteDocModalInfo">This document will be permanently removed.</p>
+            </div>
+            <div class="modal-footer bg-light border-0 px-4 py-3 justify-content-between">
+                <button type="button" class="btn btn-outline-secondary px-4 py-2" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <form id="deleteDocForm" asp-controller="CustomerDocument" asp-action="Delete" method="post">
+                    <input type="hidden" id="deleteDocIdInput" name="id" value="" />
+                    <button type="submit" class="btn btn-danger px-4 py-2 font-semibold shadow-sm">
+                        <i class="bi bi-trash me-1"></i> Yes, Delete File
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const deleteButtons = document.querySelectorAll('.open-delete-doc-modal');
+            const deleteModalEl = document.getElementById('deleteDocModal');
+            const deleteDocIdInput = document.getElementById('deleteDocIdInput');
+            const deleteDocModalInfo = document.getElementById('deleteDocModalInfo');
+
+            deleteButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const docId = this.getAttribute('data-docid');
+                    const docName = this.getAttribute('data-docname');
+                    if (deleteDocIdInput) deleteDocIdInput.value = docId;
+                    if (deleteDocModalInfo) deleteDocModalInfo.innerText = `Document #${docId} (${docName}) will be permanently removed.`;
+                    const bsModal = new bootstrap.Modal(deleteModalEl);
+                    bsModal.show();
+                });
+            });
+        });
+    </script>
+}

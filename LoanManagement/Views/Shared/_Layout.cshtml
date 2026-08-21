@@ -42,6 +42,14 @@
                                 <i class="bi bi-house-door me-1"></i> Home
                             </a>
                         </li>
+                        @if (!string.IsNullOrEmpty(userName))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom fw-semibold text-emerald" asp-controller="CustomerLoan" asp-action="Index">
+                                    <i class="bi bi-wallet2 me-1"></i> My Loans Portal
+                                </a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom" href="/#loan-products">
                                 <i class="bi bi-grid me-1"></i> Loan Products
@@ -76,6 +84,12 @@
                             {
                                 <a asp-controller="LoanOfficer" asp-action="Index" class="btn btn-emerald btn-sm rounded-pill px-3 py-2 text-decoration-none">
                                     <i class="bi bi-shield-check me-1"></i> Officer Dashboard
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="CustomerLoan" asp-action="Index" class="btn btn-emerald btn-sm rounded-pill px-3 py-2 text-decoration-none">
+                                    <i class="bi bi-wallet2 me-1"></i> My Portal
                                 </a>
                             }
                             <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 text-decoration-none">
@@ -127,44 +141,32 @@
     <footer class="footer-lendify">
         <div class="container">
             <div class="row g-4 mb-4">
-                <div class="col-lg-4">
+                <div class="col-lg-5">
                     <a class="brand-logo mb-3" asp-controller="Home" asp-action="Index">
                         <i class="bi bi-shield-lock-fill"></i> Lendify<span>Portal</span>
                     </a>
                     <p class="text-muted small">
-                        Lendify provides instant digital loans, transparent interest rates, and seamless online management for individuals and small businesses across the nation.
+                        Smart digital loan management portal providing transparent credit solutions and online account management.
                     </p>
-                    <div class="d-flex gap-3 text-white fs-5 mt-3">
-                        <i class="bi bi-shield-check text-emerald"></i> ISO 27001 Certified & RBI Compliant Partner
-                    </div>
                 </div>
-                <div class="col-lg-2 col-6">
-                    <h6 class="text-white fw-bold mb-3">Loan Products</h6>
-                    <a href="/#loan-products" class="footer-link">Personal Loan</a>
-                    <a href="/#loan-products" class="footer-link">Home Finance</a>
-                    <a href="/#loan-products" class="footer-link">Business Growth</a>
-                    <a href="/#loan-products" class="footer-link">Vehicle Credit</a>
+                <div class="col-lg-3 col-6">
+                    <h6 class="text-white fw-bold mb-3">Quick Navigation</h6>
+                    <a asp-controller="Home" asp-action="Index" class="footer-link d-block mb-2 text-decoration-none">Home</a>
+                    <a asp-controller="Account" asp-action="Register" class="footer-link d-block mb-2 text-decoration-none">Apply For Loan</a>
+                    <a asp-controller="Account" asp-action="Login" class="footer-link d-block mb-2 text-decoration-none">Sign In</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="footer-link d-block text-decoration-none">Privacy Policy</a>
                 </div>
-                <div class="col-lg-2 col-6">
-                    <h6 class="text-white fw-bold mb-3">Quick Links</h6>
-                    <a href="/#calculator-section" class="footer-link">EMI Calculator</a>
-                    <a asp-controller="Account" asp-action="Register" class="footer-link">Loan Application</a>
-                    <a asp-controller="Account" asp-action="Login" class="footer-link">Customer Portal</a>
-                    <a asp-controller="Home" asp-action="Privacy" class="footer-link">Privacy Policy</a>
-                </div>
-                <div class="col-lg-4">
-                    <h6 class="text-white fw-bold mb-3">Loan Helpdesk</h6>
-                    <p class="text-muted small mb-2"><i class="bi bi-telephone-fill me-2 text-emerald"></i> 1800-200-LEND (5363)</p>
-                    <p class="text-muted small mb-2"><i class="bi bi-envelope-fill me-2 text-emerald"></i> support@lendify-loans.com</p>
-                    <p class="text-muted small"><i class="bi bi-geo-alt-fill me-2 text-emerald"></i> Financial Center Tower B, Mumbai - 400051</p>
+                <div class="col-lg-4 col-6">
+                    <h6 class="text-white fw-bold mb-3">Customer Support</h6>
+                    <p class="text-muted small mb-2"><i class="bi bi-headset me-2 text-emerald"></i> Online Support Portal</p>
+                    <p class="text-muted small"><i class="bi bi-shield-check me-2 text-emerald"></i> Secure & Encrypted</p>
                 </div>
             </div>
             <hr class="border-secondary opacity-25">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted">
-                <div>&copy; 2026 Lendify Loan Management System. All rights reserved.</div>
+                <div>&copy; @DateTime.Now.Year Lendify Loan Management System. All rights reserved.</div>
                 <div class="mt-2 mt-md-0">
-                    <a asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none me-3">Terms of Service</a>
-                    <a asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none">Security Center</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none me-3">Privacy & Terms</a>
                 </div>
             </div>
         </div>

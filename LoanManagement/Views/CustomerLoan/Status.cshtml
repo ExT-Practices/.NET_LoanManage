@@ -1,0 +1,135 @@
+@model LoanManagement.Models.LoanApplication
+@{
+    ViewData["Title"] = "Application Details & Status";
+    Layout = "_Layout";
+    var loanTypeName = ViewBag.LoanTypeName as string ?? "Loan Product";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-shield-check me-1"></i> Loan Status Tracker
+            </div>
+            <h2 class="fw-800 text-dark mb-1">Application #APP-@Model.ApplicationId</h2>
+            <p class="text-muted mb-0">Detailed view of your submitted borrowing request and real-time review status.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="CustomerDocument" asp-action="Index" asp-route-applicationId="@Model.ApplicationId" class="btn btn-emerald px-4 py-2 font-semibold">
+                <i class="bi bi-file-earmark-arrow-up me-1"></i> Manage Documents
+            </a>
+            <a asp-controller="CustomerLoan" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to My Loans
+            </a>
+            <button type="button" class="btn btn-outline-danger px-4 py-2 font-semibold" data-bs-toggle="modal" data-bs-target="#deleteStatusModal">
+                <i class="bi bi-trash me-1"></i> Delete Application
+            </button>
+        </div>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-8">
+            <!-- Status Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold text-dark mb-0"><i class="bi bi-info-circle text-emerald me-2"></i> Application Overview</h5>
+                    <div>
+                        @if (Model.Status == "Approved" || Model.Status == "Disbursed" || Model.Status == "Active")
+                        {
+                            <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i> @Model.Status</span>
+                        }
+                        else if (Model.Status == "Rejected")
+                        {
+                            <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-2 rounded-pill"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning-subtle text-warning fs-6 px-3 py-2 rounded-pill"><i class="bi bi-hourglass-split me-1"></i> Pending Review</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-sm-6">
+                            <div class="text-muted small fw-bold text-uppercase">Loan Product</div>
+                            <div class="fs-5 fw-bold text-dark">@loanTypeName</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="text-muted small fw-bold text-uppercase">Requested Amount</div>
+                            <div class="fs-4 fw-800 text-emerald">₹ @Model.LoanAmount.ToString("N0")</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="text-muted small fw-bold text-uppercase">Requested Tenure</div>
+                            <div class="fs-5 fw-semibold text-dark">@Model.Tenure Months</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="text-muted small fw-bold text-uppercase">Interest Rate</div>
+                            <div class="fs-5 fw-semibold text-dark">@Model.InterestRate % p.a.</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="text-muted small fw-bold text-uppercase">Applied Date</div>
+                            <div class="text-dark font-semibold">@Model.AppliedDate.ToString("MMMM dd, yyyy - hh:mm tt")</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="text-muted small fw-bold text-uppercase">Purpose / Notes</div>
+                            <div class="text-dark">@(string.IsNullOrEmpty(Model.Purpose) ? "N/A" : Model.Purpose)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents Vault Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold text-dark mb-0"><i class="bi bi-folder2-open text-primary me-2"></i> Application Documents</h5>
+                    <a asp-controller="CustomerDocument" asp-action="Upload" asp-route-applicationId="@Model.ApplicationId" class="btn btn-emerald btn-sm px-3">
+                        <i class="bi bi-cloud-arrow-up-fill me-1"></i> Upload Files
+                    </a>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <p class="text-muted mb-3">Attach Aadhaar, PAN, Bank Statements, Salary Slips, or Address proof to speed up approval process.</p>
+                    <a asp-controller="CustomerDocument" asp-action="Index" asp-route-applicationId="@Model.ApplicationId" class="btn btn-outline-primary px-4 py-2 font-semibold">
+                        <i class="bi bi-files me-1"></i> View & Manage All Uploaded Documents
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal Popup -->
+<div class="modal fade" id="deleteStatusModal" tabindex="-1" aria-labelledby="deleteStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-danger text-white border-0 py-3">
+                <h5 class="modal-title fw-bold m-0 text-white" id="deleteStatusModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Application Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="bg-danger-subtle text-danger rounded-circle d-inline-block p-3 mb-3">
+                    <i class="bi bi-trash-fill fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Are you sure you want to delete this loan application?</h5>
+                <p class="text-muted small mb-0">Loan Application #APP-@Model.ApplicationId will be permanently removed from your account.</p>
+            </div>
+            <div class="modal-footer bg-light border-0 px-4 py-3 justify-content-between">
+                <button type="button" class="btn btn-outline-secondary px-4 py-2" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <form asp-controller="CustomerLoan" asp-action="Delete" method="post">
+                    <input type="hidden" name="id" value="@Model.ApplicationId" />
+                    <button type="submit" class="btn btn-danger px-4 py-2 font-semibold shadow-sm">
+                        <i class="bi bi-trash me-1"></i> Yes, Delete Application
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
