@@ -1,6 +1,17 @@
 @model List<LoanManagement.Models.LoanApplication>
 @using Microsoft.AspNetCore.Http
 @{
+    var role = Context.Session.GetString("Role");
+    if (!string.IsNullOrEmpty(role) && 
+        (string.Equals(role, "Manager", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(role, "BranchManager", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(role, "Branch Manager", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(role, "LoanManager", StringComparison.OrdinalIgnoreCase)))
+    {
+        Context.Response.Redirect(Url.Action("Index", "Manager")!);
+        return;
+    }
+
     ViewData["Title"] = "My Customer Loan Portal";
     Layout = "_Layout";
     var userName = ViewBag.CustomerName as string ?? Context.Session.GetString("UserName") ?? "Valued Customer";
@@ -23,6 +34,9 @@
                     <div class="d-flex flex-wrap gap-3">
                         <a asp-controller="CustomerLoan" asp-action="Create" class="btn btn-emerald btn-lg px-4 py-2 font-semibold">
                             <i class="bi bi-plus-circle-fill me-2"></i> Apply For New Loan
+                        </a>
+                        <a asp-controller="CustomerProfile" asp-action="Index" class="btn btn-warning text-dark font-bold btn-lg px-4 py-2 font-semibold shadow-sm">
+                            <i class="bi bi-person-badge-fill me-2"></i> View My Profile
                         </a>
                         <a href="#customerEmiCalculator" class="btn btn-outline-light btn-lg px-4 py-2 font-semibold rounded-3">
                             <i class="bi bi-calculator me-2"></i> Live EMI Calculator

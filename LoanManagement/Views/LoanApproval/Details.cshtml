@@ -1,0 +1,200 @@
+@model LoanManagement.Models.LoanRecommendation
+@{
+    ViewData["Title"] = "Loan Recommendation Decision Review";
+    Layout = "_ManagerLayout";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald-light text-emerald px-3 py-1 rounded-pill fw-bold mb-2">
+                <i class="bi bi-shield-check me-1"></i> Executive Manager Decision Center
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Recommendation Review #REC-@Model.RecommendationId</h2>
+            <p class="text-muted mb-0">Evaluate credit proposal for application #LND-@Model.ApplicationId and adjust financial parameters.</p>
+        </div>
+        <div>
+            <a asp-controller="LoanApproval" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Approvals Queue
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Left Column: Officer Recommendation & Details -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-lg-5 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold text-dark mb-0"><i class="bi bi-person-badge text-emerald me-2"></i> Officer Recommendation Proposal</h5>
+                    <span class="badge bg-warning bg-opacity-20 text-warning px-3 py-2 rounded-pill fw-bold">@Model.RecommendationStatus</span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-4">
+                            <small class="text-muted text-uppercase font-semibold d-block mb-1 fs-7">Application Reference</small>
+                            <div class="fw-extrabold text-dark fs-5 font-monospace">#LND-@Model.ApplicationId</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-4">
+                            <small class="text-muted text-uppercase font-semibold d-block mb-1 fs-7">Assigned Loan Officer</small>
+                            <div class="fw-bold text-dark fs-6">Loan Officer #@Model.LoanOfficerId</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-4">
+                            <small class="text-muted text-uppercase font-semibold d-block mb-1 fs-7">Recommended Amount</small>
+                            <div class="fw-extrabold text-emerald fs-5">₹@Model.RecommendedLoanAmount.ToString("N0")</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-4">
+                            <small class="text-muted text-uppercase font-semibold d-block mb-1 fs-7">Recommended APR Rate</small>
+                            <div class="fw-bold text-dark fs-5">@Model.RecommendedInterestRate.ToString("0.##")%</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-4">
+                            <small class="text-muted text-uppercase font-semibold d-block mb-1 fs-7">Tenure Duration</small>
+                            <div class="fw-bold text-dark fs-5">@Model.RecommendedTenure Months</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2">Officer Evaluation Remarks</h6>
+                <div class="p-3 bg-light rounded-4 text-muted fs-6 mb-4">
+                    <i class="bi bg-white p-1 rounded bi-quote me-1 text-emerald"></i>
+                    @(string.IsNullOrEmpty(Model.OfficerRemarks) ? "No evaluation remarks provided by loan officer." : Model.OfficerRemarks)
+                </div>
+
+                <div class="text-muted small">
+                    <i class="bi bi-clock me-1"></i> Submitted on @Model.RecommendationDate.ToString("dd MMMM yyyy, hh:mm tt")
+                </div>
+            </div>
+
+            <!-- Quick Parameter Modification Cards -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-pencil-square text-emerald me-2"></i> Adjust Financial Parameters</h5>
+                
+                <div class="row g-3">
+                    <!-- Form 1: Modify Approved Loan Amount -->
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-4 bg-light">
+                            <h6 class="fw-bold text-dark mb-2 fs-7 text-uppercase">1. Adjust Approved Capital Sum</h6>
+                            <form asp-controller="LoanApproval" asp-action="ModifyApprovedAmount" method="post">
+                                <input type="hidden" name="id" value="@Model.RecommendationId" />
+                                <div class="input-group mb-2">
+                                    <span class="input-group-text bg-white">₹</span>
+                                    <input type="number" name="approvedAmount" class="form-control" value="@Model.RecommendedLoanAmount" required min="1000" step="1000" />
+                                </div>
+                                <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill w-100 font-semibold">
+                                    Update Amount Only
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Form 2: Confirm Interest Rate & Tenure -->
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-4 bg-light">
+                            <h6 class="fw-bold text-dark mb-2 fs-7 text-uppercase">2. Adjust Rate & Duration</h6>
+                            <form asp-controller="LoanApproval" asp-action="ConfirmLoanTerms" method="post">
+                                <input type="hidden" name="id" value="@Model.RecommendationId" />
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <input type="number" name="interestRate" class="form-control form-control-sm" value="@Model.RecommendedInterestRate" required min="1" max="50" step="0.1" placeholder="Rate %" />
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" name="tenure" class="form-control form-control-sm" value="@Model.RecommendedTenure" required min="1" max="360" placeholder="Months" />
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill w-100 font-semibold">
+                                    Update Terms Only
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Final Executive Sanction Form -->
+        <div class="col-lg-5">
+            <!-- Final Approval Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-lg-5 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="avatar-sm bg-emerald text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
+                        <i class="bi bi-check-lg fs-5"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-0">Final Sanction & Approval</h5>
+                </div>
+                <p class="text-muted fs-7 mb-4">Execute final sanction to update application status to <strong>Approved</strong>.</p>
+
+                <form asp-controller="LoanApproval" asp-action="Approve" method="post">
+                    <input type="hidden" name="id" value="@Model.RecommendationId" />
+
+                    <div class="mb-3">
+                        <label class="form-label font-semibold text-muted small">Approved Loan Amount (₹)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light font-bold">₹</span>
+                            <input type="number" name="approvedAmount" class="form-control form-control-lg fw-bold text-emerald" value="@Model.RecommendedLoanAmount" required min="1000" step="1000" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label font-semibold text-muted small">Sanctioned APR (%)</label>
+                            <input type="number" name="interestRate" class="form-control" value="@Model.RecommendedInterestRate" required min="1" max="50" step="0.1" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label font-semibold text-muted small">Tenure (Months)</label>
+                            <input type="number" name="tenure" class="form-control" value="@Model.RecommendedTenure" required min="1" max="360" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label font-semibold text-muted small">Manager Sanction Remarks</label>
+                        <textarea name="approvalRemarks" class="form-control rounded-3" rows="3" required placeholder="Enter final sanction conditions, credit committee notes, or manager approval comments..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-emerald rounded-pill w-100 py-3 font-extrabold shadow-sm mb-3">
+                        <i class="bi bi-check-circle-fill me-2"></i> SANCTION & APPROVE LOAN
+                    </button>
+                </form>
+            </div>
+
+            <!-- Rejection Card -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="avatar-sm bg-danger text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
+                        <i class="bi bi-x-lg fs-5"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-0">Reject Application</h6>
+                </div>
+                <form asp-controller="LoanApproval" asp-action="Reject" method="post" onsubmit="return confirm('Confirm rejecting recommendation #REC-@Model.RecommendationId?');">
+                    <input type="hidden" name="id" value="@Model.RecommendationId" />
+                    <div class="mb-3">
+                        <input type="text" name="approvalRemarks" class="form-control form-control-sm" required placeholder="Reason for rejection..." />
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill w-100 font-semibold">
+                        <i class="bi bi-x-circle me-1"></i> Reject Loan Proposal
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -177,6 +177,9 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     <div class="d-inline-flex gap-1">
+                                        <a asp-controller="LoanRecommendation" asp-action="Create" asp-route-applicationId="@app.ApplicationId" class="btn btn-warning text-dark font-bold btn-sm px-2 py-1" title="Submit Recommendation">
+                                            <i class="bi bi-star-fill me-1"></i> Recommend
+                                        </a>
                                         <a asp-controller="LoanVerification" asp-action="Details" asp-route-id="@app.ApplicationId" class="btn btn-outline-info btn-sm px-2 py-1" title="Overview & Details">
                                             <i class="bi bi-eye"></i> Details
                                         </a>

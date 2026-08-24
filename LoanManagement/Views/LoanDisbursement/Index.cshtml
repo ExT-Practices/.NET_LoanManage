@@ -1,0 +1,250 @@
+@model IEnumerable<LoanManagement.Models.LoanDisbursement>
+@{
+    ViewData["Title"] = "Loan Disbursements";
+    Layout = "_AdminLayout";
+
+    decimal totalDisbursed = Model != null ? Model.Sum(x => x.DisbursementAmount) : 0;
+    decimal totalApproved = Model != null ? Model.Sum(x => x.ApprovedLoanAmount) : 0;
+    int totalCount = Model != null ? Model.Count() : 0;
+    int completedCount = Model != null ? Model.Count(x => x.Status == "Completed" || x.Status == "Disbursed" || x.Status == "Success") : 0;
+    int pendingCount = Model != null ? Model.Count(x => x.Status == "Pending" || x.Status == "Processing") : 0;
+}
+
+<div class="container-fluid py-3">
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald bg-opacity-15 text-emerald px-3 py-1 rounded-pill fw-bold mb-2 border border-emerald border-opacity-25">
+                <i class="bi bi-cash-stack me-1"></i> Financial Operations & Capital Release
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Loan Disbursements Registry</h2>
+            <p class="text-muted mb-0">Audit, track, and review all capital payouts, bank transfers, and transaction references.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-3 font-semibold">
+                <i class="bi bi-printer me-1"></i> Export Report
+            </button>
+            <a asp-controller="AdminLoanApplication" asp-action="Index" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                <i class="bi bi-file-earmark-check me-1"></i> Approved Queue
+            </a>
+        </div>
+    </div>
+
+    <!-- Metric Cards Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-currency-rupee fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Disbursed Capital</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalDisbursed.ToString("N0")</div>
+                        <small class="text-emerald font-semibold fs-8"><i class="bi bi-graph-up-arrow me-1"></i>Released to Borrowers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-primary bg-opacity-15 text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-journal-check fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Sanctioned Amount</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalApproved.ToString("N0")</div>
+                        <small class="text-primary font-semibold fs-8"><i class="bi bi-shield-check me-1"></i>Approved Principal</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-success bg-opacity-15 text-success rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-check-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Successful Disbursals</div>
+                        <div class="fw-extrabold text-dark fs-4">@completedCount</div>
+                        <small class="text-success font-semibold fs-8"><i class="bi bi-bank me-1"></i>Bank Transfers Cleared</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-warning bg-opacity-15 text-warning rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-hourglass-split fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Pending Release</div>
+                        <div class="fw-extrabold text-dark fs-4">@pendingCount</div>
+                        <small class="text-warning font-semibold fs-8"><i class="bi bi-clock me-1"></i>Awaiting Direct Credit</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card & Data Table -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <!-- Card Header Search Bar -->
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-list-columns-reverse text-emerald fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Disbursement Audit Records</h5>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill font-mono px-3">@totalCount Records</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 320px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="dsbSearchInput" onkeyup="filterDisbursements()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search Ref, Account, App ID...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="dsbTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">Disbursement Ref</th>
+                        <th>Application</th>
+                        <th>Customer ID</th>
+                        <th>Approved Amount</th>
+                        <th>Disbursed Amount</th>
+                        <th>Payout Mode</th>
+                        <th>Account Details</th>
+                        <th>Transaction Ref</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            string statusClass = "bg-warning bg-opacity-15 text-warning border-warning";
+                            if (item.Status == "Completed" || item.Status == "Disbursed" || item.Status == "Success" || item.Status == "Approved")
+                            {
+                                statusClass = "bg-success bg-opacity-15 text-success border-success";
+                            }
+                            else if (item.Status == "Failed" || item.Status == "Rejected")
+                            {
+                                statusClass = "bg-danger bg-opacity-15 text-danger border-danger";
+                            }
+
+                            string modeIcon = "bi-bank";
+                            if (item.DisbursementMode != null && item.DisbursementMode.Contains("Cheque", StringComparison.OrdinalIgnoreCase))
+                            {
+                                modeIcon = "bi-card-heading";
+                            }
+                            else if (item.DisbursementMode != null && item.DisbursementMode.Contains("NEFT", StringComparison.OrdinalIgnoreCase))
+                            {
+                                modeIcon = "bi-send-check-fill";
+                            }
+
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="fw-bold font-monospace text-emerald">#DSB-@item.DisbursementId</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold font-monospace text-dark">#LND-@item.ApplicationId</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border font-mono">#CUST-@item.CustomerId</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted font-mono">₹@item.ApprovedLoanAmount.ToString("N0")</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-dark font-mono fs-6">₹@item.DisbursementAmount.ToString("N0")</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border rounded-pill px-3 py-1 font-semibold">
+                                        <i class="bi @modeIcon me-1 text-emerald"></i> @(string.IsNullOrEmpty(item.DisbursementMode) ? "Bank Transfer" : item.DisbursementMode)
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.AccountNumber))
+                                    {
+                                        <span class="font-monospace fs-7 text-dark"><i class="bi bi-credit-card me-1 text-muted"></i>@item.AccountNumber</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fs-7 font-italic">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.TransactionReference))
+                                    {
+                                        <span class="badge bg-dark bg-opacity-10 text-dark font-monospace fs-7 border px-2 py-1">@item.TransactionReference</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted border fs-8">Pending Ref</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fs-7 font-semibold text-dark">@item.DisbursementDate.ToString("dd MMM yyyy")</div>
+                                    <div class="fs-8 text-muted">@item.DisbursementDate.ToString("hh:mm tt")</div>
+                                </td>
+                                <td>
+                                    <span class="badge @statusClass border rounded-pill px-3 py-1 fw-bold fs-7">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-controller="LoanDisbursement" asp-action="Details" asp-route-id="@item.DisbursementId" class="btn btn-sm btn-outline-emerald rounded-pill px-3 font-semibold">
+                                        <i class="bi bi-eye me-1"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="11" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-inbox fs-1"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Disbursement Records Found</h5>
+                                <p class="text-muted mb-0">Disbursement logs will automatically populate once approved loans are funded.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterDisbursements() {
+            var input = document.getElementById("dsbSearchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("dsbTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

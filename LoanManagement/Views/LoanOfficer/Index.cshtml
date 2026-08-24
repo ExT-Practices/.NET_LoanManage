@@ -184,6 +184,9 @@
                                 <td class="text-muted small">@app.AppliedDate.ToString("MMM dd, yyyy")</td>
                                 <td class="text-end">
                                     <div class="d-flex align-items-center justify-content-end gap-1">
+                                        <a asp-controller="LoanRecommendation" asp-action="Create" asp-route-applicationId="@app.ApplicationId" class="btn btn-warning text-dark font-bold btn-sm px-2 py-1" title="Submit Loan Recommendation">
+                                            <i class="bi bi-star-fill me-1"></i> Recommend
+                                        </a>
                                         <a asp-controller="LoanVerification" asp-action="Details" asp-route-id="@app.ApplicationId" class="btn btn-outline-emerald btn-sm px-2 py-1" title="Verification Details">
                                             <i class="bi bi-shield-check me-1"></i> Audit
                                         </a>

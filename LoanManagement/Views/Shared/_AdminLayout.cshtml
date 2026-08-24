@@ -92,9 +92,10 @@
                     <span>Loan Applications</span>
                 </a>
 
-                <a class="sidebar-nav-link" href="#disbursements">
-                    <i class="bi bi-cash-stack"></i>
-                    <span>Disbursements</span>
+                <a class="sidebar-nav-link @(currentController == "LoanDisbursement" ? "active" : "")" asp-controller="LoanDisbursement" asp-action="Index">
+                    <i class="bi bi-cash-stack text-emerald"></i>
+                    <span>Loan Disbursements</span>
+                    <span class="badge bg-emerald ms-auto">Registry</span>
                 </a>
 
                 <a class="sidebar-nav-link" href="#analytics">

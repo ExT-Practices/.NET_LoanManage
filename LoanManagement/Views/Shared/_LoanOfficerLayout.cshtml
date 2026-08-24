@@ -67,6 +67,12 @@
                     <span>Applications Queue</span>
                 </a>
 
+                <a class="sidebar-nav-link @(currentController == "LoanRecommendation" ? "active" : "")" asp-controller="LoanRecommendation" asp-action="Create" asp-route-applicationId="1">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    <span>Loan Recommendation</span>
+                    <span class="badge bg-warning text-dark ms-auto">Evaluate</span>
+                </a>
+
                 <div class="nav-section-title mt-4">BORROWER VERIFICATION</div>
 
                 <a class="sidebar-nav-link @(currentController == "LoanVerification" ? "active" : "")" asp-controller="LoanVerification" asp-action="Index">

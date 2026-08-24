@@ -1,0 +1,158 @@
+@model List<LoanManagement.Models.LoanApplicationSummary>
+@{
+    ViewData["Title"] = "Loan Applications Management";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+
+    var currentSearch = ViewBag.Search as string ?? "";
+    var currentStatus = ViewBag.Status as string ?? "";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h3 class="fw-extrabold text-dark mb-1">Loan Applications Management</h3>
+        <p class="text-muted small mb-0">Executive Manager portal to review, approve, reject, or disburse loan applications.</p>
+    </div>
+    <div>
+        <a asp-controller="Manager" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Filters and Search Toolbar -->
+<div class="card border-0 shadow-sm rounded-4 bg-white p-3 mb-4">
+    <form method="get" asp-controller="Manager" asp-action="Applications" class="row g-3 align-items-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="search" class="form-control bg-light border-0" placeholder="Search by Applicant, Loan Type, or Application ID..." value="@currentSearch">
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-4">
+            <select name="status" class="form-select bg-light border-0">
+                <option value="" selected="@(string.IsNullOrEmpty(currentStatus))">All Statuses</option>
+                <option value="Pending" selected="@(currentStatus == "Pending")">Pending / Under Review</option>
+                <option value="Approved" selected="@(currentStatus == "Approved")">Approved</option>
+                <option value="Disbursed" selected="@(currentStatus == "Disbursed")">Disbursed</option>
+                <option value="Rejected" selected="@(currentStatus == "Rejected")">Rejected</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 col-lg-3 d-flex gap-2">
+            <button type="submit" class="btn btn-emerald rounded-pill px-4 flex-grow-1">
+                <i class="bi bi-filter me-1"></i> Filter
+            </button>
+            <a asp-controller="Manager" asp-action="Applications" class="btn btn-light rounded-pill px-3">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Applications Data Table -->
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0">
+            <thead class="bg-light text-muted small text-uppercase font-semibold">
+                <tr>
+                    <th class="ps-4">App ID</th>
+                    <th>Applicant Name</th>
+                    <th>Loan Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Applied Date</th>
+                    <th class="text-end pe-4">Executive Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    @foreach (var app in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 font-monospace fw-bold text-primary">#LND-@app.ApplicationId</td>
+                            <td>
+                                <div class="fw-bold text-dark">@app.ApplicantName</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@app.LoanType</span>
+                            </td>
+                            <td class="fw-extrabold text-dark">$@app.Amount.ToString("N2")</td>
+                            <td>
+                                @if (string.Equals(app.Status, "Approved", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Approved
+                                    </span>
+                                }
+                                else if (string.Equals(app.Status, "Disbursed", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-info bg-opacity-10 text-info rounded-pill px-3 py-2">
+                                        <i class="bi bi-bank me-1"></i> Disbursed
+                                    </span>
+                                }
+                                else if (string.Equals(app.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2">
+                                        <i class="bi bi-x-circle-fill me-1"></i> Rejected
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2">
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending
+                                    </span>
+                                }
+                            </td>
+                            <td class="small text-muted">@app.AppliedDate.ToString("dd MMM yyyy")</td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-controller="LoanApproval" asp-action="Index" class="btn btn-sm btn-emerald rounded-pill px-3 py-1 text-white font-semibold" title="Review Officer Recommendations">
+                                        <i class="bi bi-check2-square me-1"></i> Approvals Queue
+                                    </a>
+                                    @if (string.Equals(app.Status, "Pending", StringComparison.OrdinalIgnoreCase) || string.Equals(app.Status, "Under Review", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <form asp-controller="Manager" asp-action="ApproveApplication" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@app.ApplicationId" />
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 py-1">
+                                                <i class="bi bi-check-lg me-1"></i> Approve
+                                            </button>
+                                        </form>
+
+                                        <form asp-controller="Manager" asp-action="RejectApplication" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@app.ApplicationId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" onclick="return confirm('Are you sure you want to reject application #LND-@app.ApplicationId?');">
+                                                <i class="bi bi-x-lg me-1"></i> Reject
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (string.Equals(app.Status, "Approved", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <form asp-controller="Manager" asp-action="DisburseApplication" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@app.ApplicationId" />
+                                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 py-1">
+                                                <i class="bi bi-cash-stack me-1"></i> Disburse Funds
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted border px-3 py-2"><i class="bi bi-lock me-1"></i> Finalized</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 text-muted opacity-50"></i>
+                            No loan applications matched your filter criteria.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

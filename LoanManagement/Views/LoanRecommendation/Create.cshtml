@@ -1,0 +1,241 @@
+    @model LoanManagement.Models.LoanRecommendation
+@using System.Data.SqlClient
+@{
+    ViewData["Title"] = "Submit Loan Recommendation";
+    Layout = "_LoanOfficerLayout";
+    int requestedAppId = ViewBag.ApplicationId != null ? Convert.ToInt32(ViewBag.ApplicationId) : 0;
+
+    string cs = "Data Source=DESKTOP-48DB0K2\\SQLEXPRESS;Initial Catalog=Loan;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+
+    var availableApps = new List<dynamic>();
+    try
+    {
+        using (SqlConnection con = new SqlConnection(cs))
+        {
+            string query = "SELECT ApplicationId, LoanAmount, Tenure, Status FROM LoanApplications ORDER BY ApplicationId DESC";
+            SqlCommand cmd = new SqlCommand(query, con);
+            con.Open();
+            using (SqlDataReader dr = cmd.ExecuteReader())
+            {
+                while (dr.Read())
+                {
+                    availableApps.Add(new {
+                        ApplicationId = Convert.ToInt32(dr["ApplicationId"]),
+                        LoanAmount = Convert.ToDecimal(dr["LoanAmount"]),
+                        Tenure = Convert.ToInt32(dr["Tenure"]),
+                        Status = dr["Status"]?.ToString() ?? "Pending"
+                    });
+                }
+            }
+        }
+    }
+    catch { }
+
+    int selectedAppId = requestedAppId;
+    if ((selectedAppId == 0 || !availableApps.Any(x => x.ApplicationId == selectedAppId)) && availableApps.Any())
+    {
+        selectedAppId = availableApps.First().ApplicationId;
+    }
+}
+
+<div class="container-fluid py-3">
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-warning bg-opacity-20 text-warning px-3 py-1 rounded-pill fw-bold mb-2 border border-warning border-opacity-25">
+                <i class="bi bi-star-fill me-1"></i> Loan Officer Evaluation
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Submit Loan Recommendation</h2>
+            <p class="text-muted mb-0">Evaluate application parameters and submit your official credit recommendation for manager sanction.</p>
+        </div>
+        <div>
+            <a asp-controller="LoanOfficer" asp-action="Applications" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Applications Queue
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Main Form Column -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-lg-5">
+                <form asp-controller="LoanRecommendation" asp-action="Submit" method="post">
+                    
+                    <!-- Application Selection -->
+                    <div class="p-3 bg-light rounded-4 mb-4">
+                        <label class="form-label font-semibold text-muted small text-uppercase">Target Loan Application</label>
+                        @if (availableApps.Any())
+                        {
+                            <select name="ApplicationId" class="form-select form-select-lg fw-bold font-monospace rounded-3 border-emerald">
+                                @foreach (var appItem in availableApps)
+                                {
+                                    bool isSel = (appItem.ApplicationId == selectedAppId);
+                                    if (isSel)
+                                    {
+                                        <option value="@appItem.ApplicationId" selected="selected">#LND-@appItem.ApplicationId — ₹@appItem.LoanAmount.ToString("N0") (@appItem.Tenure Months, @appItem.Status)</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@appItem.ApplicationId">#LND-@appItem.ApplicationId — ₹@appItem.LoanAmount.ToString("N0") (@appItem.Tenure Months, @appItem.Status)</option>
+                                    }
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <input type="number" name="ApplicationId" class="form-control form-control-lg fw-bold font-monospace" value="@selectedAppId" required />
+                        }
+                        <small class="text-muted fs-7 mt-1 d-block">Select from valid application records in database</small>
+                    </div>
+
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders me-2 text-emerald"></i> Credit Terms Recommendation</h5>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Recommended Amount -->
+                        <div class="col-md-6">
+                            <label class="form-label font-semibold text-muted small">Recommended Loan Amount (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light font-bold">₹</span>
+                                <input type="number" id="recAmount" name="RecommendedLoanAmount" class="form-control form-control-lg rounded-end" required min="1000" step="1000" placeholder="e.g. 250000" oninput="calculatePreviewEmi()" />
+                            </div>
+                            <small class="text-muted fs-7">Final approved principal sum</small>
+                        </div>
+
+                        <!-- Recommended Interest Rate -->
+                        <div class="col-md-6">
+                            <label class="form-label font-semibold text-muted small">Recommended Interest Rate (% p.a.)</label>
+                            <div class="input-group">
+                                <input type="number" id="recRate" name="RecommendedInterestRate" class="form-control form-control-lg" required min="1" max="50" step="0.1" placeholder="e.g. 10.5" oninput="calculatePreviewEmi()" />
+                                <span class="input-group-text bg-light font-bold">%</span>
+                            </div>
+                            <small class="text-muted fs-7">Annual percentage rate (APR)</small>
+                        </div>
+
+                        <!-- Recommended Tenure -->
+                        <div class="col-md-6">
+                            <label class="form-label font-semibold text-muted small">Recommended Tenure (Months)</label>
+                            <select id="recTenure" name="RecommendedTenure" class="form-select form-select-lg" required onchange="calculatePreviewEmi()">
+                                <option value="6">6 Months (0.5 Year)</option>
+                                <option value="12" selected>12 Months (1 Year)</option>
+                                <option value="24">24 Months (2 Years)</option>
+                                <option value="36">36 Months (3 Years)</option>
+                                <option value="48">48 Months (4 Years)</option>
+                                <option value="60">60 Months (5 Years)</option>
+                                <option value="120">120 Months (10 Years)</option>
+                                <option value="180">180 Months (15 Years)</option>
+                                <option value="240">240 Months (20 Years)</option>
+                                <option value="360">360 Months (30 Years)</option>
+                            </select>
+                            <small class="text-muted fs-7">Repayment duration in months</small>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-25">
+
+                    <!-- Officer Remarks -->
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-chat-left-text me-2 text-emerald"></i> Officer Remarks & Evaluation Notes</h5>
+                    <div class="mb-4">
+                        <label class="form-label font-semibold text-muted small">Detailed Credit Risk Assessment</label>
+                        <textarea name="OfficerRemarks" class="form-control rounded-3" rows="4" required placeholder="Write credit assessment notes, income verification checks, CIBIL score observation, and justification for recommendation..."></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end gap-2 pt-2">
+                        <a asp-controller="LoanOfficer" asp-action="Applications" class="btn btn-light rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-emerald rounded-pill px-5 py-2 font-bold shadow-sm">
+                            <i class="bi bi-send-fill me-1"></i> Submit Recommendation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Live EMI Calculator Preview Widget -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-calculator-fill text-emerald fs-4"></i>
+                    <h6 class="fw-bold text-dark mb-0">Recommended EMI Preview</h6>
+                </div>
+                <p class="fs-7 text-muted mb-4">Live calculation of monthly installment payment based on recommended inputs.</p>
+
+                <div class="p-4 rounded-4 text-center mb-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); text-color: white;">
+                    <div class="text-white-50 text-uppercase fs-7 font-semibold mb-1">Estimated Monthly EMI</div>
+                    <div class="display-6 fw-extrabold text-emerald mb-2" id="emiDisplay">₹0</div>
+                    <small class="text-white-50 fs-7" id="emiBreakdownDisplay">Total Repayment: ₹0</small>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center small mb-2">
+                    <span class="text-muted">Principal Amount:</span>
+                    <span class="fw-bold text-dark" id="principalDisplay">₹0</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small mb-2">
+                    <span class="text-muted">Interest Rate:</span>
+                    <span class="fw-bold text-dark" id="rateDisplay">0%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small mb-2">
+                    <span class="text-muted">Duration:</span>
+                    <span class="fw-bold text-dark" id="tenureDisplay">12 Months</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small pt-2 border-top">
+                    <span class="text-muted">Total Interest:</span>
+                    <span class="fw-bold text-emerald" id="interestDisplay">₹0</span>
+                </div>
+            </div>
+
+            <!-- Guidelines Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-white" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <i class="bi bi-info-circle-fill fs-3 text-white"></i>
+                    <h6 class="fw-bold mb-0">Officer Recommendation Standard</h6>
+                </div>
+                <p class="fs-7 text-white-50 mb-0">
+                    Submitting this recommendation updates the application status to <strong>'Recommended'</strong> and routes it to Branch Manager for final approval.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function calculatePreviewEmi() {
+            var principal = parseFloat(document.getElementById('recAmount').value) || 0;
+            var annualRate = parseFloat(document.getElementById('recRate').value) || 0;
+            var tenureMonths = parseInt(document.getElementById('recTenure').value) || 12;
+
+            document.getElementById('principalDisplay').innerText = '₹' + principal.toLocaleString('en-IN');
+            document.getElementById('rateDisplay').innerText = annualRate + '%';
+            document.getElementById('tenureDisplay').innerText = tenureMonths + ' Months';
+
+            if (principal <= 0 || annualRate <= 0 || tenureMonths <= 0) {
+                document.getElementById('emiDisplay').innerText = '₹0';
+                document.getElementById('interestDisplay').innerText = '₹0';
+                document.getElementById('emiBreakdownDisplay').innerText = 'Total Repayment: ₹0';
+                return;
+            }
+
+            var monthlyRate = (annualRate / 12) / 100;
+            var emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) / (Math.pow(1 + monthlyRate, tenureMonths) - 1);
+            var totalRepayment = emi * tenureMonths;
+            var totalInterest = totalRepayment - principal;
+
+            document.getElementById('emiDisplay').innerText = '₹' + Math.round(emi).toLocaleString('en-IN');
+            document.getElementById('interestDisplay').innerText = '₹' + Math.round(totalInterest).toLocaleString('en-IN');
+            document.getElementById('emiBreakdownDisplay').innerText = 'Total Repayment: ₹' + Math.round(totalRepayment).toLocaleString('en-IN');
+        }
+
+        // Initialize calculation on page load
+        document.addEventListener("DOMContentLoaded", function () {
+            calculatePreviewEmi();
+        });
+    </script>
+}
