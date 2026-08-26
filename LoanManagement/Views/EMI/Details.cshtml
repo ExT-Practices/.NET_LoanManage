@@ -1,0 +1,149 @@
+@model LoanManagement.Models.EMISchedule
+@{
+    ViewData["Title"] = "EMI Installment Details";
+    Layout = "_AdminLayout";
+
+    bool isOverdue = Model.Status == "Pending" && Model.DueDate < DateTime.Today;
+    string statusClass = "bg-warning text-dark";
+
+    if (Model.Status == "Paid")
+    {
+        statusClass = "bg-success text-white";
+    }
+    else if (isOverdue)
+    {
+        statusClass = "bg-danger text-white";
+    }
+}
+
+<div class="container-fluid py-3">
+    <!-- Action Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 print-hide">
+        <a asp-controller="EMI" asp-action="Index" asp-route-applicationId="@Model.ApplicationId" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Schedule (#LND-@Model.ApplicationId)
+        </a>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                <i class="bi bi-printer me-1"></i> Print Receipt Voucher
+            </button>
+            <a asp-controller="EMI" asp-action="Edit" asp-route-id="@Model.EMIId" class="btn btn-outline-primary rounded-pill px-3 font-semibold">
+                <i class="bi bi-pencil me-1"></i> Edit Record
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        <!-- Voucher Information Card -->
+        <div class="col-lg-7 col-xl-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                <!-- Header Banner -->
+                <div class="p-4 p-lg-4 text-white position-relative" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-emerald text-white rounded-pill px-3 py-1 font-mono text-uppercase">EMI Installment Voucher</span>
+                                <span class="badge @statusClass rounded-pill px-3 py-1 font-semibold text-uppercase">
+                                    @(isOverdue ? "Overdue" : Model.Status)
+                                </span>
+                            </div>
+                            <h3 class="fw-extrabold mb-1 font-monospace">Installment #@Model.EMINumber</h3>
+                            <p class="text-white-50 mb-0 fs-7">Application Ref: <span class="font-monospace text-white fw-bold">#LND-@Model.ApplicationId</span> | Customer: <span class="font-monospace text-white fw-bold">#CUST-@Model.CustomerId</span></p>
+                        </div>
+                        <div class="text-md-end">
+                            <div class="text-white-50 fs-8 text-uppercase font-semibold">Scheduled EMI Sum</div>
+                            <div class="display-6 fw-extrabold text-emerald font-mono">₹@Model.EMIAmount.ToString("N2")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Body Details -->
+                <div class="card-body p-4 p-lg-5">
+                    <div class="row g-4 mb-4">
+                        <!-- Box 1: Installment Breakdown -->
+                        <div class="col-md-6">
+                            <div class="p-4 rounded-4 bg-light border border-opacity-50 h-100">
+                                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-pie-chart text-emerald me-2"></i> Component Breakdown</h6>
+                                
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted fs-7">Principal Portion:</span>
+                                    <span class="fw-bold text-dark font-mono">₹@Model.PrincipalAmount.ToString("N2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted fs-7">Interest Portion:</span>
+                                    <span class="fw-bold text-dark font-mono">₹@Model.InterestAmount.ToString("N2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2">
+                                    <span class="text-muted fs-7">Total Scheduled EMI:</span>
+                                    <span class="fw-extrabold text-emerald font-mono fs-6">₹@Model.EMIAmount.ToString("N2")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Box 2: Payment Status -->
+                        <div class="col-md-6">
+                            <div class="p-4 rounded-4 bg-light border border-opacity-50 h-100">
+                                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bank text-emerald me-2"></i> Payment Status</h6>
+                                
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted fs-7">Due Date:</span>
+                                    <span class="fw-bold text-dark fs-7">@Model.DueDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted fs-7">Amount Paid:</span>
+                                    <span class="fw-bold text-success font-mono fs-6">₹@Model.PaidAmount.ToString("N2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-muted fs-7">Remaining Balance:</span>
+                                    <span class="fw-bold text-danger font-mono fs-6">₹@Model.RemainingAmount.ToString("N2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2">
+                                    <span class="text-muted fs-7">Payment Date:</span>
+                                    <span class="fw-semibold text-dark fs-7">
+                                        @(Model.PaymentDate.HasValue ? Model.PaymentDate.Value.ToString("dd MMM yyyy, hh:mm tt") : "Pending")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks Section -->
+                    <div class="p-4 rounded-4 bg-light border">
+                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-chat-left-text text-emerald me-2"></i> Remarks & Collection Notes</h6>
+                        <p class="text-secondary mb-0 fs-7">
+                            @(string.IsNullOrEmpty(Model.Remarks) ? "No special remarks recorded for this installment." : Model.Remarks)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Collection Card for Admin -->
+        <div class="col-lg-5 col-xl-4 print-hide">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                <div class="p-4 text-white" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                    <h5 class="fw-bold mb-1"><i class="bi bi-pencil-square me-2"></i> Admin Control Panel</h5>
+                    <p class="text-white-50 mb-0 fs-7">Edit or record payment for this installment.</p>
+                </div>
+
+                <div class="card-body p-4 text-center">
+                    <p class="text-muted mb-3 fs-7">Update collection amount, clearance date, status, or notes in the system.</p>
+                    <a asp-controller="EMI" asp-action="Edit" asp-route-id="@Model.EMIId" class="btn btn-emerald rounded-pill w-100 py-3 font-bold shadow">
+                        <i class="bi bi-pencil-square me-2"></i> Edit Installment Record
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .print-hide {
+            display: none !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+    }
+</style>

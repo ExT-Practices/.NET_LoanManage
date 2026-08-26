@@ -1,0 +1,202 @@
+@{
+    ViewData["Title"] = "Make EMI Payment";
+    Layout = "_Layout";
+
+    int emiId = ViewBag.EMIId ?? 0;
+    int applicationId = ViewBag.ApplicationId ?? 0;
+    int customerId = ViewBag.CustomerId ?? 0;
+    int emiNumber = ViewBag.EMINumber ?? 0;
+    decimal emiAmount = ViewBag.EMIAmount ?? 0m;
+    decimal remainingAmount = ViewBag.RemainingAmount ?? 0m;
+    DateTime dueDate = ViewBag.DueDate != null ? (DateTime)ViewBag.DueDate : DateTime.Today;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Breadcrumb Navigation -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="CustomerPayment" asp-action="Index">Payments</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Make Payment</li>
+                </ol>
+            </nav>
+
+            <!-- Alert Banners -->
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-octagon-fill fs-4 text-danger me-2"></i>
+                        <div>
+                            <strong class="d-block fw-bold">Payment Error</strong>
+                            <span>@TempData["Error"]</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="row g-4">
+                <!-- EMI Summary Details Column -->
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 bg-white">
+                        <div class="card-header border-0 text-white p-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge bg-emerald bg-opacity-20 text-emerald border border-emerald border-opacity-25 rounded-pill px-3 py-1 font-mono fs-8">
+                                    <i class="bi bi-shield-check me-1"></i> Selected Installment
+                                </span>
+                                <span class="text-white-50 fs-8 font-monospace">EMI ID: #@emiId</span>
+                            </div>
+                            <h4 class="fw-extrabold text-white mb-1">Installment #@emiNumber</h4>
+                            <p class="text-white-50 fs-7 mb-0">Application Ref: <strong class="text-emerald font-monospace">#LND-@applicationId</strong></p>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="bg-light p-3 rounded-4 mb-4 border">
+                                <div class="text-muted fs-8 text-uppercase font-semibold mb-1">Remaining Outstanding Amount</div>
+                                <div class="display-6 fw-extrabold text-emerald font-mono mb-1">₹@remainingAmount.ToString("N2")</div>
+                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Total scheduled installment was ₹@emiAmount.ToString("N2")</small>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3 fs-7">
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted"><i class="bi bi-hash me-1"></i>Installment Number:</span>
+                                    <span class="fw-bold text-dark font-mono">#@emiNumber</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted"><i class="bi bi-file-earmark-text me-1"></i>Loan Application:</span>
+                                    <span class="fw-bold text-emerald font-mono">#LND-@applicationId</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted"><i class="bi bi-calendar-event me-1"></i>Due Date:</span>
+                                    <span class="fw-bold text-dark font-mono">@dueDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted"><i class="bi bi-cash me-1"></i>Scheduled EMI:</span>
+                                    <span class="fw-bold text-dark font-mono">₹@emiAmount.ToString("N2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="bi bi-wallet2 me-1"></i>Current Payable:</span>
+                                    <span class="fw-extrabold text-danger font-mono fs-6">₹@remainingAmount.ToString("N2")</span>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info border-0 rounded-3 mt-4 mb-0 fs-8">
+                                <i class="bi bi-shield-lock me-1"></i> Payments are processed through secure digital channels and subject to verification.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Form Column -->
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                                <i class="bi bi-credit-card-fill fs-3"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-extrabold text-dark mb-0">Submit EMI Payment</h4>
+                                <p class="text-muted fs-7 mb-0">Enter payment details and payment reference below.</p>
+                            </div>
+                        </div>
+
+                        <form asp-controller="CustomerPayment" asp-action="SubmitPayment" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="emiId" value="@emiId" />
+
+                            <!-- Payment Amount -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">
+                                    Payment Amount (₹) <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-light border-end-0 text-emerald fw-bold">₹</span>
+                                    <input type="number" 
+                                           step="0.01" 
+                                           min="1" 
+                                           max="@remainingAmount" 
+                                           name="paymentAmount" 
+                                           value="@remainingAmount" 
+                                           required 
+                                           class="form-control border-start-0 font-mono fw-extrabold fs-5" 
+                                           id="paymentAmountInput" />
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <small class="text-muted">Maximum allowed: <strong class="text-emerald">₹@remainingAmount.ToString("N2")</strong></small>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-emerald fw-semibold fs-8" onclick="setFullAmount(@remainingAmount)">
+                                        Pay Full Balance
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Payment Mode -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">
+                                    Select Payment Method <span class="text-danger">*</span>
+                                </label>
+                                <select name="paymentMode" class="form-select form-select-lg fs-6" required>
+                                    <option value="UPI" selected>UPI / Google Pay / PhonePe / Paytm</option>
+                                    <option value="Net Banking">Net Banking</option>
+                                    <option value="Debit Card">Debit Card</option>
+                                    <option value="Credit Card">Credit Card</option>
+                                    <option value="Bank Transfer">Bank Transfer / NEFT / RTGS</option>
+                                    <option value="Cheque">Cheque / Demand Draft</option>
+                                    <option value="Cash">Cash Deposit</option>
+                                </select>
+                            </div>
+
+                            <!-- Transaction Reference -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">
+                                    Transaction / UTR Reference Number
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-hash"></i></span>
+                                    <input type="text" 
+                                           name="transactionReference" 
+                                           class="form-control font-monospace" 
+                                           placeholder="e.g. UTR123456789, TXN-987654" />
+                                </div>
+                                <small class="text-muted fs-8">Provide reference number from your bank or payment app for faster verification.</small>
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">
+                                    Remarks / Notes (Optional)
+                                </label>
+                                <textarea name="remarks" 
+                                          class="form-control" 
+                                          rows="3" 
+                                          placeholder="Add any note or additional comment for bank administration..."></textarea>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-emerald btn-lg font-bold py-3 text-white shadow-sm rounded-3">
+                                    <i class="bi bi-shield-check me-2"></i> Confirm & Submit Payment
+                                </button>
+                                <a asp-controller="CustomerPayment" asp-action="Index" class="btn btn-outline-secondary py-2 rounded-3 text-center">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel & Return to List
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setFullAmount(amt) {
+            document.getElementById('paymentAmountInput').value = amt;
+        }
+    </script>
+}

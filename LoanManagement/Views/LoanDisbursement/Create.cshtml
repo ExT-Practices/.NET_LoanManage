@@ -1,0 +1,146 @@
+@model LoanManagement.Models.LoanDisbursement
+@{
+    ViewData["Title"] = "Disburse Loan";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid py-3">
+    <!-- Navigation / Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald bg-opacity-15 text-emerald px-3 py-1 rounded-pill fw-bold mb-2 border border-emerald border-opacity-25">
+                <i class="bi bi-cash-coin me-1"></i> Capital Release Execution
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Process Loan Disbursement</h2>
+            <p class="text-muted mb-0">Disburse approved capital directly to borrower bank account or issued instrument.</p>
+        </div>
+        <div>
+            <a asp-controller="LoanDisbursement" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Registry
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                
+                <!-- Card Header Banner -->
+                <div class="p-4 p-lg-4 text-white position-relative" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="badge bg-emerald text-white rounded-pill px-3 py-1 font-mono text-uppercase mb-2">Approved Loan Sanction</span>
+                            <h4 class="fw-bold mb-1">Loan Application #LND-@Model.ApplicationId</h4>
+                            <div class="text-white-50 fs-7">Customer Account Ref: <span class="font-monospace text-white fw-bold">#CUST-@Model.CustomerId</span></div>
+                        </div>
+                        <div class="text-md-end bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-10">
+                            <div class="text-white-50 fs-8 text-uppercase font-semibold">Sanctioned Amount</div>
+                            <div class="fs-3 fw-extrabold text-emerald font-mono">₹@Model.ApprovedLoanAmount.ToString("N2")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Section -->
+                <div class="card-body p-4 p-lg-5">
+
+                    <form asp-controller="LoanDisbursement" asp-action="Disburse" method="post">
+                        <input type="hidden" asp-for="ApplicationId" />
+                        <input type="hidden" asp-for="CustomerId" />
+                        <input type="hidden" asp-for="ApprovedLoanAmount" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-4"></div>
+
+                        <div class="row g-4 mb-4">
+                            <!-- Disbursement Amount -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-currency-rupee text-emerald me-1"></i> Disbursement Amount (₹) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light text-dark fw-bold">₹</span>
+                                        <input asp-for="DisbursementAmount" class="form-control font-mono fw-bold fs-5 text-emerald" type="number" step="0.01" max="@Model.ApprovedLoanAmount" required />
+                                    </div>
+                                    <span asp-validation-for="DisbursementAmount" class="text-danger fs-7 mt-1 d-block"></span>
+                                    <small class="text-muted fs-8"><i class="bi bi-info-circle me-1"></i>Cannot exceed sanctioned amount of ₹@Model.ApprovedLoanAmount.ToString("N2")</small>
+                                </div>
+                            </div>
+
+                            <!-- Disbursement Date -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-calendar-event text-emerald me-1"></i> Disbursement Date & Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="DisbursementDate" class="form-control form-control-lg" type="datetime-local" value="@(Model.DisbursementDate == default ? DateTime.Now.ToString("yyyy-MM-ddTHH:mm") : Model.DisbursementDate.ToString("yyyy-MM-ddTHH:mm"))" required />
+                                    <span asp-validation-for="DisbursementDate" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Payout Mode -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-bank text-emerald me-1"></i> Disbursement Payout Mode <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="DisbursementMode" class="form-select form-select-lg" required>
+                                        <option value="Bank Transfer">Bank Transfer (Direct Credit)</option>
+                                        <option value="NEFT / RTGS">NEFT / RTGS Transfer</option>
+                                        <option value="IMPS">IMPS Instant Transfer</option>
+                                        <option value="Cheque">Demand Draft / Cheque</option>
+                                        <option value="Direct Cash Deposit">Direct Cash Deposit</option>
+                                    </select>
+                                    <span asp-validation-for="DisbursementMode" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Destination Account Number -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-credit-card-2-front text-emerald me-1"></i> Borrower Bank Account Number
+                                    </label>
+                                    <input asp-for="AccountNumber" class="form-control form-control-lg font-monospace" placeholder="Enter bank account number" />
+                                    <span asp-validation-for="AccountNumber" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Transaction Reference / UTR -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-hash text-emerald me-1"></i> Transaction Reference / UTR Number
+                                    </label>
+                                    <input asp-for="TransactionReference" class="form-control form-control-lg font-monospace" placeholder="e.g. UTR987654321098 or Cheque No. 44521" />
+                                    <span asp-validation-for="TransactionReference" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-chat-square-text text-emerald me-1"></i> Disbursement Remarks / Authorization Notes
+                                    </label>
+                                    <textarea asp-for="Remarks" class="form-control" rows="3" placeholder="Enter any specific instructions, bank batch IDs, or approval notes..."></textarea>
+                                    <span asp-validation-for="Remarks" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end align-items-center gap-3 pt-3 border-top">
+                            <a asp-controller="LoanDisbursement" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 font-semibold w-100 w-sm-auto">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-emerald rounded-pill px-4 py-2 font-bold shadow w-100 w-sm-auto">
+                                <i class="bi bi-send-check me-2"></i> Confirm & Release Capital
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

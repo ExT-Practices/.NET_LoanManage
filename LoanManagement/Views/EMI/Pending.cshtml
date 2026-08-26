@@ -1,0 +1,205 @@
+@model IEnumerable<LoanManagement.Models.EMISchedule>
+@{
+    ViewData["Title"] = "Pending EMIs";
+    Layout = "_AdminLayout";
+
+    int totalCount = Model != null ? Model.Count() : 0;
+    decimal totalPendingAmount = Model != null && Model.Any() ? Model.Sum(x => x.EMIAmount) : 0;
+    int dueSoonCount = Model != null ? Model.Count(x => x.DueDate <= DateTime.Today.AddDays(7) && x.DueDate >= DateTime.Today) : 0;
+}
+
+<div class="container-fluid py-3">
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-warning bg-opacity-15 text-warning px-3 py-1 rounded-pill fw-bold mb-2 border border-warning border-opacity-25">
+                <i class="bi bi-hourglass-split me-1"></i> Admin Outstanding Collections
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Pending EMI Registry</h2>
+            <p class="text-muted mb-0">Directory of all pending loan installments awaiting repayment across all system loans.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="EMI" asp-action="Generate" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Generate EMI Schedule
+            </a>
+            <a asp-controller="EMI" asp-action="Overdue" class="btn btn-outline-danger rounded-pill px-3 font-semibold">
+                <i class="bi bi-exclamation-triangle me-1"></i> Overdue EMIs
+            </a>
+            <a asp-controller="EMI" asp-action="Paid" class="btn btn-outline-success rounded-pill px-3 font-semibold">
+                <i class="bi bi-check-circle me-1"></i> Paid EMIs
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-warning bg-opacity-15 text-warning rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-clock-history fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Pending Installments</div>
+                        <div class="fw-extrabold text-dark fs-4">@totalCount</div>
+                        <small class="text-warning font-semibold fs-8"><i class="bi bi-layers me-1"></i>Awaiting Collection</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Pending Capital</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalPendingAmount.ToString("N2")</div>
+                        <small class="text-emerald font-semibold fs-8"><i class="bi bi-graph-up me-1"></i>Scheduled Receivables</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-info bg-opacity-15 text-info rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-alarm fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Due Within 7 Days</div>
+                        <div class="fw-extrabold text-dark fs-4">@dueSoonCount</div>
+                        <small class="text-info font-semibold fs-8"><i class="bi bi-bell me-1"></i>Upcoming Deadlines</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card & Data Table -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-list-task text-warning fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Pending Installments Queue</h5>
+                <span class="badge bg-warning bg-opacity-15 text-warning rounded-pill font-mono px-3">@totalCount Records</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 320px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="pendingSearchInput" onkeyup="filterPendingTable()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search App, Customer, Due Date...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="pendingTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">Application</th>
+                        <th>Customer ID</th>
+                        <th>EMI #</th>
+                        <th>Due Date</th>
+                        <th>EMI Amount</th>
+                        <th>Principal</th>
+                        <th>Interest</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            bool isDueSoon = item.DueDate <= DateTime.Today.AddDays(3);
+
+                            <tr>
+                                <td class="ps-4">
+                                    <a asp-controller="EMI" asp-action="Index" asp-route-applicationId="@item.ApplicationId" class="fw-bold font-monospace text-emerald">#LND-@item.ApplicationId</a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border font-mono">#CUST-@item.CustomerId</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-dark bg-opacity-10 text-dark font-monospace">Installment #@item.EMINumber</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-7">
+                                        @item.DueDate.ToString("dd MMM yyyy")
+                                        @if (isDueSoon)
+                                        {
+                                            <span class="badge bg-danger bg-opacity-15 text-danger border border-danger ms-1 fs-8">Due Soon</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-extrabold text-dark font-mono fs-6">₹@item.EMIAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted font-mono fs-7">₹@item.PrincipalAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted font-mono fs-7">₹@item.InterestAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning bg-opacity-15 text-warning border border-warning rounded-pill px-3 py-1 fw-bold fs-8">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a asp-controller="EMI" asp-action="Details" asp-route-id="@item.EMIId" class="btn btn-sm btn-outline-emerald rounded-pill px-3 font-semibold">
+                                            <i class="bi bi-eye me-1"></i> Details
+                                        </a>
+                                        <a asp-controller="EMI" asp-action="Edit" asp-route-id="@item.EMIId" class="btn btn-sm btn-outline-primary rounded-circle p-2" title="Edit EMI">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-calendar-check fs-1 text-emerald"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Pending EMIs Found</h5>
+                                <p class="text-muted mb-3">All scheduled installments across the system are up to date or completed.</p>
+                                <a asp-controller="EMI" asp-action="Generate" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                                    <i class="bi bi-plus-circle me-1"></i> Generate New EMI Schedule
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterPendingTable() {
+            var input = document.getElementById("pendingSearchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("pendingTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

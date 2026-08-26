@@ -92,6 +92,20 @@
                     <span class="badge bg-emerald ms-auto">Portal</span>
                 </a>
 
+                <div class="nav-section-title mt-4">LOAN SERVICING & COLLECTIONS</div>
+
+                <a class="sidebar-nav-link @(currentController == "Collection" ? "active" : "")" asp-controller="Collection" asp-action="Index">
+                    <i class="bi bi-cash-coin text-warning"></i>
+                    <span>EMI Collections</span>
+                    <span class="badge bg-warning text-dark ms-auto">Officer Desk</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "CollectionPayment" ? "active" : "")" asp-controller="CollectionPayment" asp-action="Index">
+                    <i class="bi bi-receipt-cutoff text-emerald"></i>
+                    <span>Collection Payments</span>
+                    <span class="badge bg-emerald ms-auto">Verify</span>
+                </a>
+
                 <div class="nav-section-title mt-4">RULES & CONFIGURATION</div>
 
                 <a class="sidebar-nav-link @(currentController == "LoanType" ? "active" : "")" asp-controller="LoanType" asp-action="Index">

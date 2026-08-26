@@ -1,0 +1,168 @@
+@* Partial view for Repayment Recording Modal & Receipt Modal *@
+
+<!-- Record Collection Modal -->
+<div class="modal fade" id="recordCollectionModal" tabindex="-1" aria-labelledby="recordCollectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-dark text-white rounded-top-4 py-3 px-4">
+                <h5 class="modal-title font-bold d-flex align-items-center gap-2" id="recordCollectionModalLabel">
+                    <i class="bi bi-cash-stack text-success"></i> Record Borrower Repayment
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="recordPaymentForm" onsubmit="handlePaymentSubmit(event)">
+                <div class="modal-body p-4">
+                    <div class="alert alert-info border-0 rounded-3 mb-3 small d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill fs-5 text-info"></i>
+                        <div>Record collection details to mark the installment as paid in the officer ledger.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label font-semibold text-dark small">EMI Installment ID</label>
+                        <input type="number" id="modalEmiId" class="form-control bg-light" placeholder="e.g. 101" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label font-semibold text-dark small">Borrower Full Name</label>
+                        <input type="text" id="modalBorrowerName" class="form-control" placeholder="Enter Borrower Name" required>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label font-semibold text-dark small">Collected Amount (₹)</label>
+                            <input type="number" step="0.01" id="modalAmount" class="form-control fw-bold text-success" placeholder="0.00" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label font-semibold text-dark small">Payment Mode</label>
+                            <select id="modalPaymentMode" class="form-select font-medium" required>
+                                <option value="UPI">UPI / Digital QR</option>
+                                <option value="NetBanking">NetBanking / NEFT / RTGS</option>
+                                <option value="Cash">Cash Counter</option>
+                                <option value="Cheque">Bank Cheque</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label font-semibold text-dark small">Transaction / Reference Number</label>
+                        <input type="text" id="modalRefNo" class="form-control font-monospace" placeholder="e.g. TXN-99823410" required>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label font-semibold text-dark small">Officer Collection Remarks</label>
+                        <textarea id="modalRemarks" class="form-control" rows="2" placeholder="Optional notes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light rounded-bottom-4 py-3 px-4">
+                    <button type="button" class="btn btn-outline-secondary font-semibold px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-emerald font-semibold px-4">
+                        <i class="bi bi-check-circle me-1"></i> Submit Repayment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-primary text-white rounded-top-4 py-3 px-4">
+                <h5 class="modal-title font-bold d-flex align-items-center gap-2" id="receiptModalLabel">
+                    <i class="bi bi-receipt"></i> Repayment Receipt Preview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="receiptPrintArea">
+                <div class="text-center pb-3 mb-3 border-bottom">
+                    <div class="fw-extrabold text-primary fs-4">Lendify Loan Management</div>
+                    <small class="text-muted d-block">Authorized Officer Repayment Receipt</small>
+                    <div class="badge bg-light text-dark border mt-2">OFFICER SERVICING DESK</div>
+                </div>
+
+                <table class="table table-borderless table-sm mb-3">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted">Receipt Ref:</td>
+                            <td class="fw-bold text-end" id="rcptId">#REC-1001</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Borrower:</td>
+                            <td class="fw-bold text-end" id="rcptBorrower">Rahul Sharma</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Loan Type:</td>
+                            <td class="fw-bold text-end" id="rcptLoanType">Home Loan</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Installment #:</td>
+                            <td class="fw-bold text-end" id="rcptInstNo">Inst #1</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Due Date:</td>
+                            <td class="fw-bold text-end" id="rcptDueDate">2026-08-25</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Status:</td>
+                            <td class="fw-bold text-end" id="rcptStatus"><span class="badge bg-success">Paid</span></td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="fw-bold fs-6 pt-2">Total Amount:</td>
+                            <td class="fw-extrabold fs-5 text-success text-end pt-2" id="rcptAmount">₹8,500.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="bg-light p-3 rounded-3 text-center small text-muted">
+                    <i class="bi bi-shield-check text-success me-1"></i> Digitally verified by Loan Officer Control Panel.
+                </div>
+            </div>
+            <div class="modal-footer bg-light rounded-bottom-4 py-3 px-4">
+                <button type="button" class="btn btn-outline-secondary font-semibold px-3" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary font-semibold px-4" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPaymentModal(emiId, appId, borrowerName, amount, instNo) {
+        document.getElementById('modalEmiId').value = emiId;
+        document.getElementById('modalBorrowerName').value = borrowerName;
+        document.getElementById('modalAmount').value = amount;
+        document.getElementById('modalRefNo').value = 'TXN-' + Math.floor(10000000 + Math.random() * 90000000);
+
+        const modal = new bootstrap.Modal(document.getElementById('recordCollectionModal'));
+        modal.show();
+    }
+
+    function handlePaymentSubmit(e) {
+        e.preventDefault();
+        const emiId = document.getElementById('modalEmiId').value;
+        const borrower = document.getElementById('modalBorrowerName').value;
+        const amount = document.getElementById('modalAmount').value;
+        const refNo = document.getElementById('modalRefNo').value;
+
+        alert(`[REPAYMENT RECORDED SUCCESSFUL]\n\nEMI ID: #${emiId}\nBorrower: ${borrower}\nAmount Collected: ₹${amount}\nTxn Ref: ${refNo}\n\nStatus updated to Paid in Officer Collection Desk.`);
+        
+        const modalEl = document.getElementById('recordCollectionModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+    }
+
+    function openReceiptModal(emiId, borrower, loanType, instNo, amount, status, dueDate) {
+        document.getElementById('rcptId').textContent = '#REC-' + emiId;
+        document.getElementById('rcptBorrower').textContent = borrower;
+        document.getElementById('rcptLoanType').textContent = loanType;
+        document.getElementById('rcptInstNo').textContent = 'Inst #' + instNo;
+        document.getElementById('rcptDueDate').textContent = dueDate;
+        document.getElementById('rcptAmount').textContent = '₹' + parseFloat(amount).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById('rcptStatus').innerHTML = `<span class="badge bg-success">${status}</span>`;
+
+        const modal = new bootstrap.Modal(document.getElementById('receiptModal'));
+        modal.show();
+    }
+</script>

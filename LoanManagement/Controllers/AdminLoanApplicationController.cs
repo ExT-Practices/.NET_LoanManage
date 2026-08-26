@@ -1,4 +1,4 @@
-﻿using LoanManagement.Models;
+using LoanManagement.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Data.SqlClient;
 
@@ -261,7 +261,46 @@ namespace LoanManagement.Controllers
         {
             UpdateStatus(id, "Disbursed");
 
-            return RedirectToAction("Index");
+            using (SqlConnection con = new SqlConnection(cs))
+            {
+                string query = @"
+                    INSERT INTO LoanDisbursements
+                    (
+                        ApplicationId,
+                        CustomerId,
+                        ApprovedLoanAmount,
+                        DisbursementAmount,
+                        DisbursementDate,
+                        DisbursementMode,
+                        AccountNumber,
+                        TransactionReference,
+                        Status,
+                        Remarks
+                    )
+                    SELECT
+                        la.ApplicationId,
+                        la.CustomerId,
+                        la.LoanAmount,
+                        la.LoanAmount,
+                        GETDATE(),
+                        'Bank Transfer',
+                        'ACC-' + CAST(la.CustomerId AS NVARCHAR) + '009',
+                        'TXN-DSB-' + CAST(la.ApplicationId AS NVARCHAR),
+                        'Disbursed',
+                        'Disbursed via Admin Portal'
+                    FROM LoanApplications la
+                    WHERE la.ApplicationId = @ApplicationId
+                    AND NOT EXISTS (SELECT 1 FROM LoanDisbursements ld WHERE ld.ApplicationId = @ApplicationId)";
+
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@ApplicationId", id);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+            TempData["Success"] = "Loan disbursed successfully and recorded in Loan Disbursement Registry.";
+
+            return RedirectToAction("Index", "LoanDisbursement");
         }
 
         private void UpdateStatus(int id, string status)

@@ -1,0 +1,170 @@
+@model LoanManagement.Models.LoanPayment
+@{
+    ViewData["Title"] = "Payment Receipt #" + Model.PaymentId;
+    Layout = "_Layout";
+
+    bool isApproved = Model.PaymentStatus == "Approved" || Model.PaymentStatus == "Success" || Model.PaymentStatus == "Verified";
+    bool isRejected = Model.PaymentStatus == "Rejected" || Model.PaymentStatus == "Failed";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Navigation Breadcrumbs & Top Bar -->
+            <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+                <a asp-controller="CustomerPayment" asp-action="PaymentHistory" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Payment History
+                </a>
+                <button onclick="window.print()" class="btn btn-dark rounded-pill px-4">
+                    <i class="bi bi-printer me-1"></i> Print Official Receipt
+                </button>
+            </div>
+
+            <!-- Receipt Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white" id="receiptCard">
+                <!-- Receipt Header -->
+                <div class="card-header border-0 text-white p-4 p-md-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-7">
+                            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-emerald bg-opacity-20 text-emerald mb-2 border border-emerald border-opacity-25 small fw-semibold">
+                                <i class="bi bi-shield-check"></i> Official Digital Receipt
+                            </div>
+                            <h2 class="fw-extrabold text-white mb-1">Lendify Payment Receipt</h2>
+                            <p class="text-white-50 fs-7 mb-0">Loan Installment Remittance Confirmation</p>
+                        </div>
+                        <div class="col-md-5 text-md-end">
+                            <div class="text-white-50 fs-8 text-uppercase font-semibold">Receipt Ref No.</div>
+                            <div class="display-6 fw-extrabold text-emerald font-mono">#PAY-@Model.PaymentId</div>
+                            <small class="text-white-50 fs-8">Submitted: @Model.CreatedDate.ToString("dd MMM yyyy")</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Banner -->
+                <div class="p-3 text-center border-bottom @(isApproved ? "bg-success bg-opacity-10 text-success" : isRejected ? "bg-danger bg-opacity-10 text-danger" : "bg-warning bg-opacity-10 text-warning")">
+                    <div class="fw-bold fs-6">
+                        @if (isApproved)
+                        {
+                            <i class="bi bi-check-circle-fill me-2 fs-5"></i><span>Payment Verified & Settled</span>
+                        }
+                        else if (isRejected)
+                        {
+                            <i class="bi bi-x-circle-fill me-2 fs-5"></i><span>Payment Verification Rejected</span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-hourglass-split me-2 fs-5"></i><span>Payment Submitted & Pending Administrative Verification</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- Amount Highlight Box -->
+                    <div class="text-center p-4 rounded-4 bg-light mb-4 border">
+                        <span class="text-muted fs-8 text-uppercase font-semibold d-block mb-1">Total Amount Remitted</span>
+                        <h1 class="display-4 fw-extrabold text-emerald font-mono mb-1">₹@Model.PaymentAmount.ToString("N2")</h1>
+                        <span class="badge bg-dark text-white px-3 py-1 font-monospace fs-8">
+                            Mode: @Model.PaymentMode
+                        </span>
+                    </div>
+
+                    <!-- Payment Details Grid -->
+                    <h6 class="fw-bold text-dark text-uppercase fs-8 text-muted mb-3">Transaction Specifications</h6>
+
+                    <div class="row g-3 fs-7 mb-4">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <span class="text-muted fs-8 d-block mb-1">Transaction Ref / UTR:</span>
+                                <span class="fw-bold text-dark font-monospace">@(string.IsNullOrEmpty(Model.TransactionReference) ? "N/A" : Model.TransactionReference)</span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <span class="text-muted fs-8 d-block mb-1">Payment Timestamp:</span>
+                                <span class="fw-bold text-dark font-mono">@Model.PaymentDate.ToString("dd MMMM yyyy, hh:mm tt")</span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <span class="text-muted fs-8 d-block mb-1">Loan Application Reference:</span>
+                                <span class="fw-bold text-emerald font-monospace">#LND-@Model.ApplicationId</span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <span class="text-muted fs-8 d-block mb-1">EMI Installment Reference:</span>
+                                <span class="fw-bold text-dark font-monospace">#EMI-@Model.EMIId</span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <span class="text-muted fs-8 d-block mb-1">Customer Identification:</span>
+                                <span class="fw-bold text-dark font-monospace">#CUST-@Model.CustomerId</span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <span class="text-muted fs-8 d-block mb-1">Collected / Verified By:</span>
+                                <span class="fw-bold text-dark">@(Model.CollectedBy.HasValue ? $"Officer #{Model.CollectedBy.Value}" : "Self Online Submission")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks Section -->
+                    @if (!string.IsNullOrEmpty(Model.Remarks))
+                    {
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark text-uppercase fs-8 text-muted mb-2">Remarks & Notes</h6>
+                            <div class="p-3 rounded-3 bg-light border text-muted fs-7">
+                                <i class="bi bi-chat-left-text me-2 text-emerald"></i>@Model.Remarks
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Footer Note -->
+                    <div class="border-top pt-4 text-center text-muted fs-8">
+                        <p class="mb-1"><i class="bi bi-info-circle me-1"></i> This is a system-generated electronic receipt issued by Lendify Loan Portal.</p>
+                        <p class="mb-0">For queries, please contact customer support with Receipt Ref <strong>#PAY-@Model.PaymentId</strong>.</p>
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-light p-3 text-center border-top d-print-none">
+                    <div class="d-flex justify-content-center gap-2">
+                        <a asp-controller="CustomerPayment" asp-action="PaymentHistory" class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="bi bi-clock-history me-1"></i> Payment History
+                        </a>
+                        <a asp-controller="CustomerPayment" asp-action="Index" class="btn btn-emerald text-white rounded-pill px-4">
+                            <i class="bi bi-credit-card-2-front-fill me-1"></i> Pay Other EMIs
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        header, footer, .d-print-none {
+            display: none !important;
+        }
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+        }
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>

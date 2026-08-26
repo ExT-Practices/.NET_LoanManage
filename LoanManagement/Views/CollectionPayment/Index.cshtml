@@ -1,0 +1,259 @@
+@model IEnumerable<LoanManagement.Models.LoanPayment>
+@{
+    ViewData["Title"] = "Collection Payments Queue";
+    Layout = "_LoanOfficerLayout";
+
+    int totalCount = Model != null ? Model.Count() : 0;
+    decimal totalSum = Model != null && Model.Any() ? Model.Sum(x => x.PaymentAmount) : 0;
+    int pendingCount = Model != null ? Model.Count(x => x.PaymentStatus == "Pending") : 0;
+    int verifiedCount = Model != null ? Model.Count(x => x.PaymentStatus == "Success" || x.PaymentStatus == "Approved" || x.PaymentStatus == "Verified") : 0;
+}
+
+<div class="container-fluid py-4">
+    <!-- Header Card -->
+    <div class="card border-0 rounded-4 shadow-sm mb-4 bg-white">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-emerald bg-opacity-15 text-emerald mb-2 font-semibold fs-8 border border-emerald border-opacity-25">
+                        <i class="bi bi-shield-check"></i> Officer Desk - Collection Servicing
+                    </div>
+                    <h2 class="fw-extrabold text-dark mb-1">Customer Payments Verification Queue</h2>
+                    <p class="text-muted mb-0 fs-7">
+                        Review customer remitted payments, verify transaction UTR numbers, update verification statuses, and append collection remarks.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Collection" asp-action="Index" class="btn btn-outline-warning text-dark rounded-pill px-4 font-semibold">
+                        <i class="bi bi-cash-coin me-1"></i> EMI Collections Overview
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Notifications -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill fs-4 text-success me-2"></i>
+                <div>
+                    <strong class="d-block fw-bold">Success!</strong>
+                    <span>@TempData["Success"]</span>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Stat Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-receipt-cutoff fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Submissions</div>
+                        <div class="fw-extrabold text-dark fs-4">@totalCount</div>
+                        <small class="text-emerald font-semibold fs-8"><i class="bi bi-layers me-1"></i>Payment records</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-warning bg-opacity-15 text-warning rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-hourglass-split fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Pending Verification</div>
+                        <div class="fw-extrabold text-dark fs-4">@pendingCount</div>
+                        <small class="text-warning font-semibold fs-8"><i class="bi bi-clock me-1"></i>Awaiting officer action</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-success bg-opacity-15 text-success rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-check-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Verified / Settled</div>
+                        <div class="fw-extrabold text-dark fs-4">@verifiedCount</div>
+                        <small class="text-success font-semibold fs-8"><i class="bi bi-shield-check me-1"></i>Cleared payments</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-info bg-opacity-15 text-info rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-currency-rupee fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Collections Sum</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalSum.ToString("N2")</div>
+                        <small class="text-info font-semibold fs-8"><i class="bi bi-wallet2 me-1"></i>Remitted value</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-list-check text-emerald fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Collection Payment Records</h5>
+                <span class="badge bg-emerald bg-opacity-15 text-emerald rounded-pill font-mono px-3">@totalCount Items</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="collectionSearch" onkeyup="filterCollectionTable()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search ref, status, mode...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="collectionPaymentTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">Payment Ref</th>
+                        <th>Loan & EMI Ref</th>
+                        <th>Customer ID</th>
+                        <th>Amount Paid</th>
+                        <th>Payment Date</th>
+                        <th>Mode</th>
+                        <th>Transaction UTR</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            bool isPending = item.PaymentStatus == "Pending";
+                            bool isSuccess = item.PaymentStatus == "Success" || item.PaymentStatus == "Approved" || item.PaymentStatus == "Verified";
+
+                            <tr>
+                                <td class="ps-4 text-nowrap">
+                                    <span class="fw-bold font-monospace text-dark">#PAY-@item.PaymentId</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <div class="fw-semibold text-emerald">App #LND-@item.ApplicationId</div>
+                                    <small class="text-muted fs-8 font-mono">EMI #@item.EMIId</small>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge bg-light text-dark border font-monospace px-2 py-1">#CUST-@item.CustomerId</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="fw-extrabold text-dark font-mono fs-6">₹@item.PaymentAmount.ToString("N2")</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <div class="fw-bold text-dark fs-7">@item.PaymentDate.ToString("dd MMM yyyy")</div>
+                                    <small class="text-muted fs-8">@item.PaymentDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge bg-light text-dark border px-3 py-1 font-semibold fs-8">
+                                        <i class="bi bi-credit-card me-1"></i>@item.PaymentMode
+                                    </span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="font-monospace text-muted fs-7">@(string.IsNullOrEmpty(item.TransactionReference) ? "N/A" : item.TransactionReference)</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (isSuccess)
+                                    {
+                                        <span class="badge bg-success bg-opacity-15 text-success border border-success rounded-pill px-3 py-1 fw-bold fs-8">
+                                            <i class="bi bi-check-circle me-1"></i>@item.PaymentStatus
+                                        </span>
+                                    }
+                                    else if (item.PaymentStatus == "Rejected" || item.PaymentStatus == "Failed")
+                                    {
+                                        <span class="badge bg-danger bg-opacity-15 text-danger border border-danger rounded-pill px-3 py-1 fw-bold fs-8">
+                                            <i class="bi bi-x-circle me-1"></i>Rejected
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning bg-opacity-25 text-dark border border-warning rounded-pill px-3 py-1 fw-bold fs-8">
+                                            <i class="bi bi-hourglass-split me-1"></i>Pending
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                        <a asp-controller="CollectionPayment" asp-action="Details" asp-route-id="@item.PaymentId" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-semibold fs-8" title="View Details">
+                                            <i class="bi bi-eye me-1"></i> Details
+                                        </a>
+
+                                        @if (isPending)
+                                        {
+                                            <a asp-controller="CollectionPayment" asp-action="VerifyPayment" asp-route-id="@item.PaymentId" class="btn btn-sm btn-emerald text-white rounded-pill px-3 py-1 font-bold fs-8 shadow-sm">
+                                                <i class="bi bi-shield-check me-1"></i> Verify
+                                            </a>
+                                        }
+
+                                        <a asp-controller="CollectionPayment" asp-action="UpdateStatus" asp-route-id="@item.PaymentId" class="btn btn-sm btn-outline-info rounded-pill px-2 py-1 font-semibold fs-8" title="Update Status">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </a>
+
+                                        <a asp-controller="CollectionPayment" asp-action="AddRemark" asp-route-id="@item.PaymentId" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2 py-1 font-semibold fs-8" title="Add Remark">
+                                            <i class="bi bi-chat-left-text"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Collection Payments Found</h5>
+                                <p class="text-muted mb-0">No customer payment transactions have been submitted yet.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterCollectionTable() {
+            var input = document.getElementById("collectionSearch");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("collectionPaymentTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

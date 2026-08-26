@@ -1,0 +1,278 @@
+@model LoanManagement.Models.GenerateEMIViewModel
+@using System.Data.SqlClient
+@{
+    ViewData["Title"] = "Generate EMI Schedule";
+    Layout = "_AdminLayout";
+
+    int selectedAppId = Model != null && Model.ApplicationId > 0 ? Model.ApplicationId : (ViewBag.ApplicationId != null ? (int)ViewBag.ApplicationId : 0);
+
+    var appList = new List<dynamic>();
+    string cs = "Data Source=DESKTOP-48DB0K2\\SQLEXPRESS;Initial Catalog=Loan;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+
+    try
+    {
+        using (SqlConnection con = new SqlConnection(cs))
+        {
+            string query = @"
+                SELECT ApplicationId, CustomerId, LoanAmount, InterestRate, Tenure, Status
+                FROM LoanApplications
+                ORDER BY ApplicationId DESC";
+
+            SqlCommand cmd = new SqlCommand(query, con);
+            con.Open();
+
+            using (SqlDataReader dr = cmd.ExecuteReader())
+            {
+                while (dr.Read())
+                {
+                    appList.Add(new {
+                        ApplicationId = Convert.ToInt32(dr["ApplicationId"]),
+                        CustomerId = Convert.ToInt32(dr["CustomerId"]),
+                        LoanAmount = Convert.ToDecimal(dr["LoanAmount"]),
+                        InterestRate = Convert.ToDecimal(dr["InterestRate"]),
+                        Tenure = Convert.ToInt32(dr["Tenure"]),
+                        Status = dr["Status"].ToString()
+                    });
+                }
+            }
+        }
+    }
+    catch { }
+}
+
+<div class="container-fluid py-3">
+    <!-- Navigation Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald bg-opacity-15 text-emerald px-3 py-1 rounded-pill fw-bold mb-2 border border-emerald border-opacity-25">
+                <i class="bi bi-calculator me-1"></i> Admin Financial Amortization Engine
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Generate EMI Schedule</h2>
+            <p class="text-muted mb-0">Select a loan application from the dropdown below to auto-fetch details and generate monthly installments.</p>
+        </div>
+        <div>
+            <a asp-controller="EMI" asp-action="Pending" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Schedule
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                
+                <!-- Header Banner -->
+                <div class="p-4 text-white position-relative" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="badge bg-emerald text-white rounded-pill px-3 py-1 font-mono text-uppercase mb-2">Amortization Setup</span>
+                            <h4 class="fw-bold mb-1">Application Reference #LND-<span id="appIdDisplay">@selectedAppId</span></h4>
+                            <div class="text-white-50 fs-7">Select an application to auto-populate loan principal, interest rate, tenure, and customer details.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Section -->
+                <div class="card-body p-4 p-lg-5">
+
+                    <!-- Dropdown Picker Card -->
+                    <div class="card p-4 mb-4 bg-light border border-emerald border-opacity-25 rounded-4">
+                        <label class="form-label font-bold text-dark fs-6 mb-2">
+                            <i class="bi bi-menu-button-wide-fill text-emerald me-2"></i> Select Loan Application to Fetch Details:
+                        </label>
+                        <select id="loanAppSelect" class="form-select form-select-lg fw-bold border-emerald" onchange="onLoanAppSelected(this)">
+                            <option value="">-- Choose Loan Application --</option>
+                            @foreach (var app in appList)
+                            {
+                                bool isSelected = selectedAppId > 0 && selectedAppId == app.ApplicationId;
+                                <option value="@app.ApplicationId" 
+                                        data-customer-id="@app.CustomerId"
+                                        data-loan-amount="@app.LoanAmount"
+                                        data-interest-rate="@app.InterestRate"
+                                        data-tenure="@app.Tenure"
+                                        selected="@(isSelected)">
+                                    #LND-@app.ApplicationId | Customer #CUST-@app.CustomerId | Sanctioned Amount: ₹@app.LoanAmount.ToString("N0") | Rate: @app.InterestRate.ToString("0.##")% p.a. | Tenure: @app.Tenure Months (@app.Status)
+                                </option>
+                            }
+                        </select>
+                        <small class="text-muted fs-8 mt-2"><i class="bi bi-info-circle me-1 text-emerald"></i> Selecting an application will automatically fill all form fields and compute live monthly installment rates.</small>
+                    </div>
+
+                    <form asp-controller="EMI" asp-action="Generate" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-4"></div>
+
+                        <div class="row g-4 mb-4">
+                            <!-- Application ID -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-file-earmark-text text-emerald me-1"></i> Loan Application ID <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light font-monospace text-emerald font-bold">#LND-</span>
+                                        <input type="number" id="appIdInput" asp-for="ApplicationId" class="form-control font-monospace fw-bold" value="@(Model != null && Model.ApplicationId > 0 ? Model.ApplicationId : selectedAppId)" required />
+                                    </div>
+                                    <span asp-validation-for="ApplicationId" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Customer ID -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-person-badge text-emerald me-1"></i> Customer Account ID <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light font-monospace text-dark font-bold">#CUST-</span>
+                                        <input type="number" id="custIdInput" asp-for="CustomerId" class="form-control font-monospace fw-bold" value="@(Model != null && Model.CustomerId > 0 ? Model.CustomerId : "")" placeholder="Auto-populated from application" required />
+                                    </div>
+                                    <span asp-validation-for="CustomerId" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Loan Amount -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-currency-rupee text-emerald me-1"></i> Sanctioned Loan Amount (₹) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light text-dark fw-bold">₹</span>
+                                        <input type="number" id="calcLoanAmount" asp-for="LoanAmount" step="0.01" class="form-control font-mono fw-bold fs-5 text-dark" value="@(Model != null && Model.LoanAmount > 0 ? Model.LoanAmount : "")" placeholder="Auto-populated" oninput="calculatePreview()" required />
+                                    </div>
+                                    <span asp-validation-for="LoanAmount" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Interest Rate -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-percent text-emerald me-1"></i> Annual Interest Rate (% p.a.) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <input type="number" id="calcInterestRate" asp-for="InterestRate" step="0.01" class="form-control font-mono fw-bold fs-5 text-dark" value="@(Model != null && Model.InterestRate > 0 ? Model.InterestRate : "")" placeholder="Auto-populated" oninput="calculatePreview()" required />
+                                        <span class="input-group-text bg-light text-dark fw-bold">%</span>
+                                    </div>
+                                    <span asp-validation-for="InterestRate" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Tenure -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-hourglass-split text-emerald me-1"></i> Loan Tenure (Months) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <input type="number" id="calcTenure" asp-for="Tenure" class="form-control font-mono fw-bold fs-5 text-dark" value="@(Model != null && Model.Tenure > 0 ? Model.Tenure : "")" placeholder="Auto-populated" oninput="calculatePreview()" required />
+                                        <span class="input-group-text bg-light text-dark fw-bold">Months</span>
+                                    </div>
+                                    <span asp-validation-for="Tenure" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- First Due Date -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-calendar-check text-emerald me-1"></i> First Installment Due Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" asp-for="FirstDueDate" class="form-control form-control-lg" value="@(Model != null && Model.FirstDueDate != default ? Model.FirstDueDate.ToString("yyyy-MM-dd") : DateTime.Today.AddMonths(1).ToString("yyyy-MM-01"))" required />
+                                    <span asp-validation-for="FirstDueDate" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculation Preview Card -->
+                        <div class="p-4 rounded-4 bg-light mb-4 border border-emerald border-opacity-25 shadow-sm">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-charge-fill text-emerald me-2"></i> Live Amortization Preview</h6>
+                            <div class="row g-3 text-center">
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-white rounded-3 border">
+                                        <div class="text-muted fs-8 text-uppercase font-semibold">Estimated Monthly EMI</div>
+                                        <div class="fw-extrabold text-emerald fs-4 font-mono" id="previewEmi">₹0.00</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-white rounded-3 border">
+                                        <div class="text-muted fs-8 text-uppercase font-semibold">Total Estimated Interest</div>
+                                        <div class="fw-extrabold text-primary fs-4 font-mono" id="previewTotalInterest">₹0.00</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-white rounded-3 border">
+                                        <div class="text-muted fs-8 text-uppercase font-semibold">Total Repayment Amount</div>
+                                        <div class="fw-extrabold text-dark fs-4 font-mono" id="previewTotalPayment">₹0.00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end align-items-center gap-3 pt-3 border-top">
+                            <a asp-controller="EMI" asp-action="Pending" class="btn btn-outline-secondary rounded-pill px-4 font-semibold w-100 w-sm-auto">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-emerald rounded-pill px-4 py-2 font-bold shadow w-100 w-sm-auto">
+                                <i class="bi bi-gear-wide-connected me-2"></i> Generate & Save Schedule
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function onLoanAppSelected(selectElem) {
+            var selectedOption = selectElem.options[selectElem.selectedIndex];
+            if (selectedOption && selectedOption.value) {
+                var appId = selectedOption.value;
+                var custId = selectedOption.getAttribute("data-customer-id");
+                var loanAmt = selectedOption.getAttribute("data-loan-amount");
+                var rate = selectedOption.getAttribute("data-interest-rate");
+                var tenure = selectedOption.getAttribute("data-tenure");
+
+                document.getElementById("appIdInput").value = appId;
+                document.getElementById("appIdDisplay").innerText = appId;
+                document.getElementById("custIdInput").value = custId;
+                document.getElementById("calcLoanAmount").value = loanAmt;
+                document.getElementById("calcInterestRate").value = rate;
+                document.getElementById("calcTenure").value = tenure;
+
+                calculatePreview();
+            }
+        }
+
+        function calculatePreview() {
+            var P = parseFloat(document.getElementById("calcLoanAmount").value) || 0;
+            var ratePct = parseFloat(document.getElementById("calcInterestRate").value) || 0;
+            var N = parseInt(document.getElementById("calcTenure").value) || 0;
+
+            if (P > 0 && ratePct > 0 && N > 0) {
+                var R = (ratePct / 12) / 100;
+                var emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+                var totalPay = emi * N;
+                var totalInt = totalPay - P;
+
+                document.getElementById("previewEmi").innerText = "₹" + emi.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById("previewTotalInterest").innerText = "₹" + totalInt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById("previewTotalPayment").innerText = "₹" + totalPay.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+                document.getElementById("previewEmi").innerText = "₹0.00";
+                document.getElementById("previewTotalInterest").innerText = "₹0.00";
+                document.getElementById("previewTotalPayment").innerText = "₹0.00";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            calculatePreview();
+        });
+    </script>
+}

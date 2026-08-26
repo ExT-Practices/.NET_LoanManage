@@ -192,6 +192,11 @@
                                             </form>
                                         }
 
+                                        <!-- EMI Schedule -->
+                                        <a asp-controller="EMI" asp-action="Index" asp-route-applicationId="@item.ApplicationId" class="btn btn-outline-secondary btn-sm px-2 py-1" title="View EMI Schedule">
+                                            <i class="bi bi-calendar3 me-1"></i> EMI
+                                        </a>
+
                                         <!-- Reject -->
                                         @if (!string.Equals(item.Status, "Rejected", StringComparison.OrdinalIgnoreCase) && !string.Equals(item.Status, "Disbursed", StringComparison.OrdinalIgnoreCase))
                                         {

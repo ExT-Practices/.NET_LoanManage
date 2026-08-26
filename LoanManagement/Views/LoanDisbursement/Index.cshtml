@@ -204,9 +204,17 @@
                                     </span>
                                 </td>
                                 <td class="text-end pe-4">
-                                    <a asp-controller="LoanDisbursement" asp-action="Details" asp-route-id="@item.DisbursementId" class="btn btn-sm btn-outline-emerald rounded-pill px-3 font-semibold">
-                                        <i class="bi bi-eye me-1"></i> Details
-                                    </a>
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a asp-controller="LoanDisbursement" asp-action="Details" asp-route-id="@item.DisbursementId" class="btn btn-sm btn-outline-emerald rounded-pill px-3 font-semibold" title="View Details">
+                                            <i class="bi bi-eye me-1"></i> Details
+                                        </a>
+                                        <a asp-controller="LoanDisbursement" asp-action="Update" asp-route-id="@item.DisbursementId" class="btn btn-sm btn-outline-primary rounded-circle p-2" title="Update Record">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-controller="LoanDisbursement" asp-action="History" asp-route-id="@item.ApplicationId" class="btn btn-sm btn-outline-secondary rounded-circle p-2" title="App History">
+                                            <i class="bi bi-clock-history"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -219,7 +227,10 @@
                                     <i class="bi bi-inbox fs-1"></i>
                                 </div>
                                 <h5 class="fw-bold text-dark mb-1">No Disbursement Records Found</h5>
-                                <p class="text-muted mb-0">Disbursement logs will automatically populate once approved loans are funded.</p>
+                                <p class="text-muted mb-3">Disbursement logs will automatically populate once approved loans are funded.</p>
+                                <a asp-controller="AdminLoanApplication" asp-action="Index" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                                    <i class="bi bi-file-earmark-check me-1"></i> Disburse Approved Loans Now
+                                </a>
                             </td>
                         </tr>
                     }

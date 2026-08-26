@@ -1,0 +1,145 @@
+@model LoanManagement.Models.EMISchedule
+@{
+    ViewData["Title"] = "Edit EMI Installment";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-primary bg-opacity-15 text-primary px-3 py-1 rounded-pill fw-bold mb-2 border border-primary border-opacity-25">
+                <i class="bi bi-pencil-square me-1"></i> Admin Record Management
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Edit EMI Installment #@Model.EMINumber</h2>
+            <p class="text-muted mb-0">Modify payment clearance amount, remaining balance, settlement timestamp, or status.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="EMI" asp-action="Details" asp-route-id="@Model.EMIId" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-eye me-1"></i> View Details
+            </a>
+            <a asp-controller="EMI" asp-action="Index" asp-route-applicationId="@Model.ApplicationId" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Schedule
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                
+                <!-- Card Header -->
+                <div class="p-4 text-white position-relative" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="badge bg-emerald text-white rounded-pill px-3 py-1 font-mono text-uppercase mb-2">Installment Record #@Model.EMINumber</span>
+                            <h4 class="fw-bold mb-1">Application Ref #LND-@Model.ApplicationId</h4>
+                            <div class="text-white-50 fs-7">Customer ID: <span class="font-monospace text-white fw-bold">#CUST-@Model.CustomerId</span></div>
+                        </div>
+                        <div class="text-md-end bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-10">
+                            <div class="text-white-50 fs-8 text-uppercase font-semibold">Scheduled EMI Amount</div>
+                            <div class="fs-4 fw-extrabold text-emerald font-mono">₹@Model.EMIAmount.ToString("N2")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Section -->
+                <div class="card-body p-4 p-lg-5">
+
+                    <form asp-controller="EMI" asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="EMIId" />
+                        <input type="hidden" asp-for="ApplicationId" />
+                        <input type="hidden" asp-for="CustomerId" />
+                        <input type="hidden" asp-for="EMINumber" />
+                        <input type="hidden" asp-for="DueDate" />
+                        <input type="hidden" asp-for="EMIAmount" />
+                        <input type="hidden" asp-for="PrincipalAmount" />
+                        <input type="hidden" asp-for="InterestAmount" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-4"></div>
+
+                        <div class="row g-4 mb-4">
+                            <!-- Paid Amount -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-currency-rupee text-emerald me-1"></i> Paid Amount (₹) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light text-dark fw-bold">₹</span>
+                                        <input asp-for="PaidAmount" class="form-control font-mono fw-bold fs-5 text-dark" type="number" step="0.01" required />
+                                    </div>
+                                    <span asp-validation-for="PaidAmount" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Remaining Amount -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-wallet2 text-emerald me-1"></i> Remaining Amount (₹) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light text-dark fw-bold">₹</span>
+                                        <input asp-for="RemainingAmount" class="form-control font-mono fw-bold fs-5 text-dark" type="number" step="0.01" required />
+                                    </div>
+                                    <span asp-validation-for="RemainingAmount" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Payment Date -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-calendar-check text-emerald me-1"></i> Payment Date & Time
+                                    </label>
+                                    <input asp-for="PaymentDate" class="form-control form-control-lg" type="datetime-local" value="@(Model.PaymentDate.HasValue ? Model.PaymentDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+                                    <span asp-validation-for="PaymentDate" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-info-circle text-emerald me-1"></i> Installment Status <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="Status" class="form-select form-select-lg" required>
+                                        <option value="Paid">Paid (Completed)</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Partial">Partial Payment</option>
+                                        <option value="Overdue">Overdue</option>
+                                    </select>
+                                    <span asp-validation-for="Status" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="form-label font-semibold text-dark">
+                                        <i class="bi bi-chat-square-text text-emerald me-1"></i> Transaction Notes / Remarks
+                                    </label>
+                                    <textarea asp-for="Remarks" class="form-control" rows="3" placeholder="Enter bank reference number, payment mode, or clearance notes..."></textarea>
+                                    <span asp-validation-for="Remarks" class="text-danger fs-7 mt-1 d-block"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end align-items-center gap-3 pt-3 border-top">
+                            <a asp-controller="EMI" asp-action="Index" asp-route-applicationId="@Model.ApplicationId" class="btn btn-outline-secondary rounded-pill px-4 font-semibold w-100 w-sm-auto">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-emerald rounded-pill px-4 py-2 font-bold shadow w-100 w-sm-auto">
+                                <i class="bi bi-save me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

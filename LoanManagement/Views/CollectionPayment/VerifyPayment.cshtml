@@ -1,0 +1,123 @@
+@model LoanManagement.Models.LoanPayment
+@{
+    ViewData["Title"] = "Verify Collection Payment #" + Model.PaymentId;
+    Layout = "_LoanOfficerLayout";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Breadcrumb Navigation -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="LoanOfficer" asp-action="Index">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="CollectionPayment" asp-action="Index">Collection Payments</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Verify Payment</li>
+                </ol>
+            </nav>
+
+            <div class="row g-4">
+                <!-- Payment Info Column -->
+                <div class="col-md-5">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 bg-white">
+                        <div class="card-header border-0 text-white p-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                            <span class="badge bg-emerald bg-opacity-20 text-emerald border border-emerald border-opacity-25 rounded-pill px-3 py-1 font-mono fs-8 mb-2">
+                                <i class="bi bi-shield-check me-1"></i> Remittance Verification
+                            </span>
+                            <h4 class="fw-extrabold text-white mb-1">#PAY-@Model.PaymentId</h4>
+                            <p class="text-white-50 fs-7 mb-0">Application: <strong class="text-emerald font-monospace">#LND-@Model.ApplicationId</strong></p>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="bg-light p-3 rounded-4 mb-4 border">
+                                <div class="text-muted fs-8 text-uppercase font-semibold mb-1">Payment Amount</div>
+                                <div class="display-6 fw-extrabold text-emerald font-mono mb-1">₹@Model.PaymentAmount.ToString("N2")</div>
+                                <small class="text-muted"><i class="bi bi-credit-card me-1"></i>Mode: @Model.PaymentMode</small>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3 fs-7">
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted">EMI Installment ID:</span>
+                                    <span class="fw-bold text-dark font-mono">#EMI-@Model.EMIId</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted">Customer ID:</span>
+                                    <span class="fw-bold text-dark font-mono">#CUST-@Model.CustomerId</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="text-muted">Payment Date:</span>
+                                    <span class="fw-bold text-dark font-mono">@Model.PaymentDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Transaction UTR:</span>
+                                    <span class="fw-bold text-emerald font-monospace">@(string.IsNullOrEmpty(Model.TransactionReference) ? "N/A" : Model.TransactionReference)</span>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning border-0 rounded-3 mt-4 mb-0 fs-8">
+                                <i class="bi bi-exclamation-triangle me-1"></i> Selecting status <strong>Success</strong> will automatically update the borrower's EMI schedule paid amount and remaining balance.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verification Form Column -->
+                <div class="col-md-7">
+                    <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                                <i class="bi bi-shield-check fs-3"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-extrabold text-dark mb-0">Officer Verification</h4>
+                                <p class="text-muted fs-7 mb-0">Set payment status and enter collection remarks.</p>
+                            </div>
+                        </div>
+
+                        <form asp-controller="CollectionPayment" asp-action="VerifyPayment" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="paymentId" value="@Model.PaymentId" />
+
+                            <!-- Status Dropdown -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">
+                                    Verification Status <span class="text-danger">*</span>
+                                </label>
+                                <select name="status" class="form-select form-select-lg fs-6" required>
+                                    <option value="Success" selected>Success (Verify & Update EMI Schedule)</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Rejected">Rejected / Invalid Transaction</option>
+                                    <option value="Pending">Pending Further Review</option>
+                                </select>
+                                <small class="text-muted fs-8">Selecting <strong>Success</strong> credits paid amount and reduces remaining EMI balance.</small>
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">
+                                    Collection Remarks & Notes
+                                </label>
+                                <textarea name="remarks" 
+                                          class="form-control" 
+                                          rows="4" 
+                                          placeholder="Enter officer notes, bank verification info, or reason for status update...">@Model.Remarks</textarea>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-emerald btn-lg font-bold py-3 text-white shadow-sm rounded-3">
+                                    <i class="bi bi-check-circle-fill me-2"></i> Submit Verification
+                                </button>
+                                <a asp-controller="CollectionPayment" asp-action="Index" class="btn btn-outline-secondary py-2 rounded-3 text-center">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

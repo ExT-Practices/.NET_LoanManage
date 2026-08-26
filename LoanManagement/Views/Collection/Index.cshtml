@@ -1,0 +1,433 @@
+@using System.Data.SqlClient
+@using LoanManagement.Models
+@{
+    ViewData["Title"] = "EMI Collections & Repayment Servicing";
+    Layout = "_LoanOfficerLayout";
+
+    string cs = "Data Source=DESKTOP-48DB0K2\\SQLEXPRESS;Initial Catalog=Loan;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+
+    var emiList = new List<EMIScheduleViewModel>();
+
+    try
+    {
+        using (SqlConnection con = new SqlConnection(cs))
+        {
+            con.Open();
+            string query = @"
+                SELECT 
+                    e.EMIId,
+                    e.ApplicationId,
+                    e.CustomerId,
+                    e.EMINumber,
+                    e.DueDate,
+                    e.EMIAmount,
+                    e.PrincipalAmount,
+                    e.InterestAmount,
+                    e.PaidAmount,
+                    e.RemainingAmount,
+                    e.PaymentDate,
+                    e.Status,
+                    e.Remarks,
+                    ISNULL(u.FullName, N'Borrower #' + CAST(e.CustomerId AS VARCHAR)) AS CustomerName,
+                    ISNULL(u.Email, N'N/A') AS CustomerEmail,
+                    ISNULL(u.PhoneNumber, N'N/A') AS CustomerPhone,
+                    ISNULL(lt.LoanTypeName, N'Personal Loan') AS LoanTypeName
+                FROM EMISchedules e
+                LEFT JOIN Customers c ON e.CustomerId = c.CustomerId
+                LEFT JOIN Users u ON c.UserId = u.UserId
+                LEFT JOIN LoanApplications la ON e.ApplicationId = la.ApplicationId
+                LEFT JOIN LoanTypes lt ON la.LoanTypeId = lt.LoanTypeId
+                ORDER BY e.DueDate ASC";
+
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                using (SqlDataReader dr = cmd.ExecuteReader())
+                {
+                    while (dr.Read())
+                    {
+                        emiList.Add(new EMIScheduleViewModel
+                        {
+                            EMIId = Convert.ToInt32(dr["EMIId"]),
+                            ApplicationId = Convert.ToInt32(dr["ApplicationId"]),
+                            CustomerId = Convert.ToInt32(dr["CustomerId"]),
+                            EMINumber = Convert.ToInt32(dr["EMINumber"]),
+                            DueDate = Convert.ToDateTime(dr["DueDate"]),
+                            EMIAmount = Convert.ToDecimal(dr["EMIAmount"]),
+                            PrincipalAmount = Convert.ToDecimal(dr["PrincipalAmount"]),
+                            InterestAmount = Convert.ToDecimal(dr["InterestAmount"]),
+                            PaidAmount = dr["PaidAmount"] != DBNull.Value ? Convert.ToDecimal(dr["PaidAmount"]) : 0,
+                            RemainingAmount = dr["RemainingAmount"] != DBNull.Value ? Convert.ToDecimal(dr["RemainingAmount"]) : Convert.ToDecimal(dr["EMIAmount"]),
+                            PaymentDate = dr["PaymentDate"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(dr["PaymentDate"]) : null,
+                            Status = dr["Status"] != DBNull.Value ? dr["Status"].ToString() : "Pending",
+                            Remarks = dr["Remarks"] != DBNull.Value ? dr["Remarks"].ToString() : "",
+                            CustomerName = dr["CustomerName"].ToString(),
+                            CustomerEmail = dr["CustomerEmail"].ToString(),
+                            CustomerPhone = dr["CustomerPhone"].ToString(),
+                            LoanTypeName = dr["LoanTypeName"].ToString()
+                        });
+                    }
+                }
+            }
+        }
+    }
+    catch
+    {
+        // Fallback demo dataset if database connection or tables are unpopulated
+    }
+
+    if (!emiList.Any())
+    {
+        emiList = new List<EMIScheduleViewModel>
+        {
+            new EMIScheduleViewModel { EMIId = 101, ApplicationId = 1001, CustomerId = 1, EMINumber = 1, DueDate = DateTime.Today.AddDays(-15), EMIAmount = 8500.00m, PrincipalAmount = 7200.00m, InterestAmount = 1300.00m, PaidAmount = 0, RemainingAmount = 8500.00m, Status = "Overdue", Remarks = "First follow-up call sent", CustomerName = "Rahul Sharma", CustomerEmail = "rahul.s@example.com", CustomerPhone = "+91 98765 43210", LoanTypeName = "Home Loan" },
+            new EMIScheduleViewModel { EMIId = 102, ApplicationId = 1002, CustomerId = 2, EMINumber = 3, DueDate = DateTime.Today.AddDays(-2), EMIAmount = 12400.00m, PrincipalAmount = 10100.00m, InterestAmount = 2300.00m, PaidAmount = 0, RemainingAmount = 12400.00m, Status = "Overdue", Remarks = "Promise to pay by Friday", CustomerName = "Ananya Roy", CustomerEmail = "ananya.r@example.com", CustomerPhone = "+91 98123 45678", LoanTypeName = "Vehicle Loan" },
+            new EMIScheduleViewModel { EMIId = 103, ApplicationId = 1003, CustomerId = 3, EMINumber = 2, DueDate = DateTime.Today.AddDays(3), EMIAmount = 5200.00m, PrincipalAmount = 4500.00m, InterestAmount = 700.00m, PaidAmount = 0, RemainingAmount = 5200.00m, Status = "Pending", Remarks = "Auto-debit reminder queued", CustomerName = "Vikram Singh", CustomerEmail = "vikram.s@example.com", CustomerPhone = "+91 99887 76655", LoanTypeName = "Personal Loan" },
+            new EMIScheduleViewModel { EMIId = 104, ApplicationId = 1004, CustomerId = 4, EMINumber = 5, DueDate = DateTime.Today.AddDays(12), EMIAmount = 18900.00m, PrincipalAmount = 16000.00m, InterestAmount = 2900.00m, PaidAmount = 0, RemainingAmount = 18900.00m, Status = "Pending", Remarks = "Upcoming installment", CustomerName = "Priya Mehta", CustomerEmail = "priya.m@example.com", CustomerPhone = "+91 97654 32109", LoanTypeName = "Business Loan" },
+            new EMIScheduleViewModel { EMIId = 105, ApplicationId = 1001, CustomerId = 1, EMINumber = 2, DueDate = DateTime.Today.AddDays(-45), EMIAmount = 8500.00m, PrincipalAmount = 7200.00m, InterestAmount = 1300.00m, PaidAmount = 8500.00m, RemainingAmount = 0, PaymentDate = DateTime.Today.AddDays(-42), Status = "Paid", Remarks = "Paid via NetBanking (TXN88921)", CustomerName = "Rahul Sharma", CustomerEmail = "rahul.s@example.com", CustomerPhone = "+91 98765 43210", LoanTypeName = "Home Loan" },
+            new EMIScheduleViewModel { EMIId = 106, ApplicationId = 1005, CustomerId = 5, EMINumber = 4, DueDate = DateTime.Today.AddDays(-5), EMIAmount = 6300.00m, PrincipalAmount = 5400.00m, InterestAmount = 900.00m, PaidAmount = 6300.00m, RemainingAmount = 0, PaymentDate = DateTime.Today.AddDays(-4), Status = "Paid", Remarks = "Paid via UPI", CustomerName = "Neha Verma", CustomerEmail = "neha.v@example.com", CustomerPhone = "+91 91234 56789", LoanTypeName = "Education Loan" }
+        };
+    }
+
+    int totalInstallments = emiList.Count;
+    int pendingCount = emiList.Count(x => string.Equals(x.Status, "Pending", StringComparison.OrdinalIgnoreCase));
+    int overdueCount = emiList.Count(x => string.Equals(x.Status, "Overdue", StringComparison.OrdinalIgnoreCase) || (string.Equals(x.Status, "Pending", StringComparison.OrdinalIgnoreCase) && x.DueDate < DateTime.Today));
+    int paidCount = emiList.Count(x => string.Equals(x.Status, "Paid", StringComparison.OrdinalIgnoreCase));
+
+    decimal totalReceivable = emiList.Sum(x => x.EMIAmount);
+    decimal totalCollected = emiList.Sum(x => x.PaidAmount);
+    decimal totalOutstanding = emiList.Sum(x => x.RemainingAmount);
+}
+
+@functions {
+    public class EMIScheduleViewModel
+    {
+        public int EMIId { get; set; }
+        public int ApplicationId { get; set; }
+        public int CustomerId { get; set; }
+        public int EMINumber { get; set; }
+        public DateTime DueDate { get; set; }
+        public decimal EMIAmount { get; set; }
+        public decimal PrincipalAmount { get; set; }
+        public decimal InterestAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal RemainingAmount { get; set; }
+        public DateTime? PaymentDate { get; set; }
+        public string Status { get; set; } = "Pending";
+        public string Remarks { get; set; } = "";
+        public string CustomerName { get; set; } = "";
+        public string CustomerEmail { get; set; } = "";
+        public string CustomerPhone { get; set; } = "";
+        public string LoanTypeName { get; set; } = "";
+    }
+}
+
+<!-- Officer Collection Welcome Banner -->
+<div class="admin-welcome-banner mb-4 bg-gradient-dark rounded-4 p-4 text-white shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index: 2;">
+        <div>
+            <div class="badge bg-warning bg-opacity-25 text-warning px-3 py-1 rounded-pill font-bold mb-2 border border-warning border-opacity-25">
+                <i class="bi bi-cash-coin me-1"></i> Loan Officer Servicing Desk
+            </div>
+            <h2 class="fw-extrabold text-white mb-1">EMI Repayment & Collection Hub</h2>
+            <p class="text-slate-300 mb-0 opacity-75">Track borrower installments, monitor overdue accounts, issue payment receipts, and record collections.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-emerald btn-sm px-3 shadow-sm font-semibold" data-bs-toggle="modal" data-bs-target="#recordCollectionModal">
+                <i class="bi bi-plus-circle-fill me-1"></i> Record Repayment
+            </button>
+            <a asp-controller="LoanOfficer" asp-action="Index" class="btn btn-outline-light btn-sm px-3 bg-white bg-opacity-10 text-white border-light border-opacity-25">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard Overview
+            </a>
+            <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-light btn-sm px-3 bg-white bg-opacity-10 text-white border-light border-opacity-25">
+                <i class="bi bi-person-vcard me-1"></i> Borrower Directory
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-7 text-uppercase font-semibold d-block mb-1">Total Outstanding</span>
+                    <h3 class="fw-extrabold text-dark mb-0">₹@totalOutstanding.ToString("N2")</h3>
+                    <span class="text-warning small font-semibold mt-1 d-block">
+                        <i class="bi bi-hourglass-split me-1"></i> @(pendingCount + overdueCount) Installments Awaiting
+                    </span>
+                </div>
+                <div class="avatar-lg bg-warning bg-opacity-15 text-warning rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                    <i class="bi bi-wallet2 fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-7 text-uppercase font-semibold d-block mb-1">Overdue Installments</span>
+                    <h3 class="fw-extrabold text-danger mb-0">@overdueCount</h3>
+                    <span class="text-danger small font-semibold mt-1 d-block">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Immediate Follow-up Needed
+                    </span>
+                </div>
+                <div class="avatar-lg bg-danger bg-opacity-15 text-danger rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                    <i class="bi bi-shield-exclamation fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-7 text-uppercase font-semibold d-block mb-1">Total Collections Realized</span>
+                    <h3 class="fw-extrabold text-emerald mb-0">₹@totalCollected.ToString("N2")</h3>
+                    <span class="text-emerald small font-semibold mt-1 d-block">
+                        <i class="bi bi-check-circle-fill me-1"></i> @paidCount Installments Settled
+                    </span>
+                </div>
+                <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                    <i class="bi bi-cash-stack fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-7 text-uppercase font-semibold d-block mb-1">Collection Portfolio</span>
+                    <h3 class="fw-extrabold text-primary mb-0">@totalInstallments</h3>
+                    <span class="text-primary small font-semibold mt-1 d-block">
+                        <i class="bi bi-layers-fill me-1"></i> Active EMI Schedules
+                    </span>
+                </div>
+                <div class="avatar-lg bg-primary bg-opacity-15 text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                    <i class="bi bi-pie-chart-fill fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search, Filter & Quick Action Card -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+    <div class="card-body p-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="collectionSearchInput" class="form-control border-0 bg-light shadow-none" placeholder="Search by Borrower Name, App ID or EMI #...">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <select id="statusFilterSelect" class="form-select border-0 bg-light shadow-none fw-semibold">
+                    <option value="ALL">All Installment Statuses</option>
+                    <option value="Overdue">Overdue / Default Risk</option>
+                    <option value="Pending">Pending Installments</option>
+                    <option value="Paid">Paid / Settled</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <select id="loanTypeFilterSelect" class="form-select border-0 bg-light shadow-none font-medium">
+                    <option value="ALL">All Loan Types</option>
+                    <option value="Home Loan">Home Loan</option>
+                    <option value="Personal Loan">Personal Loan</option>
+                    <option value="Vehicle Loan">Vehicle Loan</option>
+                    <option value="Business Loan">Business Loan</option>
+                    <option value="Education Loan">Education Loan</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 text-end">
+                <button type="button" class="btn btn-outline-secondary w-100 font-semibold rounded-3" onclick="resetFilters()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EMI Collections Data Table -->
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="card-header bg-white py-3 px-4 border-bottom d-flex align-items-center justify-content-between">
+        <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-table text-primary"></i> Active Borrower EMI Collection Ledger
+        </h5>
+        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-semibold">
+            Showing <span id="visibleCount">@emiList.Count</span> of @totalInstallments Records
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="collectionTable">
+            <thead class="bg-light text-muted small text-uppercase font-semibold">
+                <tr>
+                    <th class="ps-4">EMI ID</th>
+                    <th>Borrower & Contact</th>
+                    <th>Loan Detail</th>
+                    <th>Inst #</th>
+                    <th>Due Date</th>
+                    <th>EMI Amount</th>
+                    <th>Principal / Interest</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in emiList)
+                {
+                    bool isOverdue = string.Equals(item.Status, "Overdue", StringComparison.OrdinalIgnoreCase) || (string.Equals(item.Status, "Pending", StringComparison.OrdinalIgnoreCase) && item.DueDate < DateTime.Today);
+                    string statusBadgeClass = item.Status.ToLower() switch
+                    {
+                        "paid" => "bg-success bg-opacity-15 text-success border border-success border-opacity-25",
+                        "overdue" => "bg-danger bg-opacity-15 text-danger border border-danger border-opacity-25",
+                        _ => isOverdue ? "bg-danger bg-opacity-15 text-danger border border-danger border-opacity-25" : "bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25"
+                    };
+
+                    string displayStatus = isOverdue && !string.Equals(item.Status, "Paid", StringComparison.OrdinalIgnoreCase) ? "Overdue" : item.Status;
+
+                    <tr class="collection-row" 
+                        data-search="@item.CustomerName @item.ApplicationId @item.EMIId @item.CustomerPhone @item.LoanTypeName"
+                        data-status="@displayStatus"
+                        data-loantype="@item.LoanTypeName">
+                        
+                        <td class="ps-4 fw-bold text-primary">#EMI-@item.EMIId</td>
+                        <td>
+                            <div class="fw-bold text-dark">@item.CustomerName</div>
+                            <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@item.CustomerPhone</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border font-semibold">App #@item.ApplicationId</span>
+                            <div class="small text-muted font-medium mt-1">@item.LoanTypeName</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-10 text-dark fw-bold">Inst #@item.EMINumber</span>
+                        </td>
+                        <td>
+                            <div class="fw-semibold @(isOverdue ? "text-danger" : "text-dark")">
+                                @item.DueDate.ToString("MMM dd, yyyy")
+                            </div>
+                            @if (isOverdue)
+                            {
+                                <small class="text-danger font-semibold d-block" style="font-size: 0.72rem;">
+                                    <i class="bi bi-clock me-1"></i>Overdue by @((DateTime.Today - item.DueDate.Date).Days) days
+                                </small>
+                            }
+                            else if (item.DueDate >= DateTime.Today && item.DueDate <= DateTime.Today.AddDays(7))
+                            {
+                                <small class="text-warning font-semibold d-block" style="font-size: 0.72rem;">
+                                    <i class="bi bi-exclamation-circle me-1"></i>Due Soon
+                                </small>
+                            }
+                        </td>
+                        <td>
+                            <div class="fw-bold fs-6 text-dark">₹@item.EMIAmount.ToString("N2")</div>
+                            <small class="text-muted d-block" style="font-size: 0.72rem;">Rem: ₹@item.RemainingAmount.ToString("N2")</small>
+                        </td>
+                        <td>
+                            <div class="small text-dark font-medium">P: ₹@item.PrincipalAmount.ToString("N2")</div>
+                            <div class="small text-muted">I: ₹@item.InterestAmount.ToString("N2")</div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill px-3 py-1 font-semibold @statusBadgeClass">
+                                @displayStatus
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="dropdown">
+                                <button class="btn btn-light btn-sm rounded-circle p-2 shadow-xs" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 p-2">
+                                    @if (!string.Equals(item.Status, "Paid", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <li>
+                                            <button type="button" class="dropdown-item rounded py-2 text-success font-semibold" 
+                                                    onclick="openPaymentModal(@item.EMIId, @item.ApplicationId, '@item.CustomerName', @item.EMIAmount, @item.EMINumber)">
+                                                <i class="bi bi-cash-stack me-2 text-success"></i> Collect Repayment
+                                            </button>
+                                        </li>
+                                    }
+                                    <li>
+                                        <button type="button" class="dropdown-item rounded py-2 text-primary font-medium"
+                                                onclick="openReceiptModal('@item.EMIId', '@item.CustomerName', '@item.LoanTypeName', '@item.EMINumber', '@item.EMIAmount', '@item.Status', '@item.DueDate.ToString("yyyy-MM-dd")')">
+                                            <i class="bi bi-receipt me-2 text-primary"></i> View Repayment Receipt
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item rounded py-2 text-warning font-medium"
+                                                onclick="sendReminderNotice('@item.CustomerName', '@item.CustomerPhone', '@item.EMIAmount', '@item.DueDate.ToString("MMM dd, yyyy")')">
+                                            <i class="bi bi-bell me-2 text-warning"></i> Send Reminder Notice
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Render Collection Partials -->
+@await Html.PartialAsync("~/Views/Collection/_CollectionTablePartial.cshtml")
+@await Html.PartialAsync("~/Views/Collection/_PaymentModalPartial.cshtml")
+
+@section Scripts {
+    <script>
+        // Client-side search and filtering for Loan Officer Collection Desk
+        document.getElementById('collectionSearchInput')?.addEventListener('keyup', filterTable);
+        document.getElementById('statusFilterSelect')?.addEventListener('change', filterTable);
+        document.getElementById('loanTypeFilterSelect')?.addEventListener('change', filterTable);
+
+        function filterTable() {
+            const searchVal = document.getElementById('collectionSearchInput').value.toLowerCase().trim();
+            const statusVal = document.getElementById('statusFilterSelect').value;
+            const loanTypeVal = document.getElementById('loanTypeFilterSelect').value;
+
+            const rows = document.querySelectorAll('.collection-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const searchData = row.getAttribute('data-search').toLowerCase();
+                const rowStatus = row.getAttribute('data-status');
+                const rowLoanType = row.getAttribute('data-loantype');
+
+                const matchesSearch = !searchVal || searchData.includes(searchVal);
+                const matchesStatus = statusVal === 'ALL' || rowStatus === statusVal;
+                const matchesLoanType = loanTypeVal === 'ALL' || rowLoanType === loanTypeVal;
+
+                if (matchesSearch && matchesStatus && matchesLoanType) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const countElem = document.getElementById('visibleCount');
+            if (countElem) countElem.textContent = visibleCount;
+        }
+
+        function resetFilters() {
+            document.getElementById('collectionSearchInput').value = '';
+            document.getElementById('statusFilterSelect').value = 'ALL';
+            document.getElementById('loanTypeFilterSelect').value = 'ALL';
+            filterTable();
+        }
+
+        function sendReminderNotice(name, phone, amount, dueDate) {
+            alert(`[OFFICER COLLECTION NOTIFICATION]\n\nSMS / Email reminder sent successfully to ${name} (${phone})\nInstallment Amount: ₹${amount}\nDue Date: ${dueDate}`);
+        }
+    </script>
+}

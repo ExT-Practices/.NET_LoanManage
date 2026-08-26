@@ -18,6 +18,12 @@
             <a asp-controller="LoanVerification" asp-action="Index" class="btn btn-emerald btn-sm px-3 shadow-sm">
                 <i class="bi bi-shield-check me-1"></i> Verification Pipeline
             </a>
+            <a asp-controller="Collection" asp-action="Index" class="btn btn-warning btn-sm px-3 shadow-sm text-dark font-semibold">
+                <i class="bi bi-cash-coin me-1"></i> EMI Collections
+            </a>
+            <a asp-controller="CollectionPayment" asp-action="Index" class="btn btn-emerald btn-sm px-3 shadow-sm text-white font-semibold">
+                <i class="bi bi-receipt-cutoff me-1"></i> Verify Payments
+            </a>
             <a href="#pending-applications" class="btn btn-outline-emerald btn-sm px-3 shadow-sm bg-white">
                 <i class="bi bi-clock-history me-1"></i> Pending Queue (@Model.PendingReviewCount)
             </a>

@@ -1,0 +1,256 @@
+@model IEnumerable<LoanManagement.Models.EMISchedule>
+@{
+    ViewData["Title"] = "Pay Outstanding EMIs";
+    Layout = "_Layout";
+
+    int pendingCount = Model != null ? Model.Count() : 0;
+    decimal totalRemaining = Model != null && Model.Any() ? Model.Sum(x => x.RemainingAmount) : 0;
+    var nextDue = Model != null && Model.Any() ? Model.OrderBy(x => x.DueDate).FirstOrDefault()?.DueDate : null;
+}
+
+<div class="container py-4">
+    <!-- Hero Header -->
+    <div class="card border-0 rounded-4 shadow-lg mb-4 text-white overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #059669 100%);">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-emerald bg-opacity-20 text-emerald mb-3 border border-emerald border-opacity-25 small fw-semibold">
+                        <i class="bi bi-credit-card-2-front-fill"></i> Customer Payment Center
+                    </div>
+                    <h1 class="display-6 fw-800 text-white mb-2">Pay EMI Installments Online</h1>
+                    <p class="text-white-50 lead fs-6 mb-4">
+                        Review your pending installments, select an EMI to clear, and choose your preferred online or offline payment method.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="CustomerPayment" asp-action="PaymentHistory" class="btn btn-outline-light rounded-pill px-4 font-semibold">
+                            <i class="bi bi-clock-history me-1"></i> Payment History
+                        </a>
+                        <a asp-controller="CustomerEMI" asp-action="Index" class="btn btn-warning text-dark font-bold rounded-pill px-4 font-semibold shadow-sm">
+                            <i class="bi bi-calendar3 me-1"></i> Full EMI Schedule
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 backdrop-blur d-inline-block text-start w-100" style="max-width: 290px;">
+                        <div class="text-white-50 fs-8 text-uppercase font-semibold">Total Payable Balance</div>
+                        <div class="display-6 fw-extrabold text-emerald font-mono">₹@totalRemaining.ToString("N2")</div>
+                        <div class="text-white-50 fs-8">
+                            <i class="bi bi-hourglass-split text-warning me-1"></i> @pendingCount Pending Installment(s)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Notifications -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill fs-4 text-success me-2"></i>
+                <div>
+                    <strong class="d-block fw-bold">Success!</strong>
+                    <span>@TempData["Success"]</span>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-4 text-danger me-2"></i>
+                <div>
+                    <strong class="d-block fw-bold">Attention Required</strong>
+                    <span>@TempData["Error"]</span>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Summary Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-warning bg-opacity-15 text-warning rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-hourglass-split fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Pending Installments</div>
+                        <div class="fw-extrabold text-dark fs-4">@pendingCount</div>
+                        <small class="text-warning font-semibold fs-8"><i class="bi bi-info-circle me-1"></i>Awaiting clearance</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Amount Due</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalRemaining.ToString("N2")</div>
+                        <small class="text-emerald font-semibold fs-8"><i class="bi bi-shield-check me-1"></i>Remaining sum</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-info bg-opacity-15 text-info rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-calendar-event fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Next Payment Due</div>
+                        <div class="fw-extrabold text-dark fs-4">@(nextDue.HasValue ? nextDue.Value.ToString("dd MMM yyyy") : "N/A")</div>
+                        <small class="text-info font-semibold fs-8"><i class="bi bi-clock me-1"></i>Upcoming deadline</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-wallet2 text-emerald fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Pending & Partially Paid Installments</h5>
+                <span class="badge bg-emerald bg-opacity-15 text-emerald rounded-pill font-mono px-3">@pendingCount Item(s)</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="emiSearch" onkeyup="filterEmiTable()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search App #, status...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="emiPaymentTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">EMI #</th>
+                        <th>Application Ref</th>
+                        <th>Due Date</th>
+                        <th>EMI Amount</th>
+                        <th>Principal / Interest</th>
+                        <th>Paid Amount</th>
+                        <th>Remaining Amount</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            bool isOverdue = item.DueDate < DateTime.Today;
+
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge bg-dark bg-opacity-10 text-dark font-monospace px-3 py-1">Installment #@item.EMINumber</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold font-monospace text-emerald">#LND-@item.ApplicationId</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-7">@item.DueDate.ToString("dd MMM yyyy")</div>
+                                    @if (isOverdue)
+                                    {
+                                        <span class="badge bg-danger bg-opacity-15 text-danger fs-9"><i class="bi bi-exclamation-circle me-1"></i>Overdue</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="fw-extrabold text-dark font-mono fs-6">₹@item.EMIAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <div class="fs-8 text-muted font-mono">
+                                        P: ₹@item.PrincipalAmount.ToString("N2") | I: ₹@item.InterestAmount.ToString("N2")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-success font-mono fs-7">₹@item.PaidAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-danger font-mono fs-6">₹@item.RemainingAmount.ToString("N2")</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (item.Status == "Partially Paid")
+                                    {
+                                        <span class="badge bg-info bg-opacity-20 text-info border border-info rounded-pill px-3 py-1 fw-bold fs-8">
+                                            Partially Paid
+                                        </span>
+                                    }
+                                    else if (isOverdue)
+                                    {
+                                        <span class="badge bg-danger bg-opacity-20 text-danger border border-danger rounded-pill px-3 py-1 fw-bold fs-8">
+                                            Overdue
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning bg-opacity-25 text-dark border border-warning rounded-pill px-3 py-1 fw-bold fs-8">
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <a asp-controller="CustomerPayment" asp-action="MakePayment" asp-route-id="@item.EMIId" class="btn btn-sm btn-emerald text-white rounded-pill px-3 py-1 font-bold fs-8 shadow-sm">
+                                        <i class="bi bi-credit-card-fill me-1"></i> Pay Now
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Pending Payments Found</h5>
+                                <p class="text-muted mb-3">All your EMI installments are cleared up to date!</p>
+                                <a asp-controller="CustomerPayment" asp-action="PaymentHistory" class="btn btn-outline-emerald rounded-pill px-4">
+                                    <i class="bi bi-clock-history me-1"></i> View Payment History
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterEmiTable() {
+            var input = document.getElementById("emiSearch");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("emiPaymentTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

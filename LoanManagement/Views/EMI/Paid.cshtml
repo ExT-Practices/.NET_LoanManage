@@ -1,0 +1,196 @@
+@model IEnumerable<LoanManagement.Models.EMISchedule>
+@{
+    ViewData["Title"] = "Paid EMIs";
+    Layout = "_AdminLayout";
+
+    int totalCount = Model != null ? Model.Count() : 0;
+    decimal totalPaidAmount = Model != null && Model.Any() ? Model.Sum(x => x.PaidAmount) : 0;
+    decimal totalInterestEarned = Model != null && Model.Any() ? Model.Sum(x => x.InterestAmount) : 0;
+}
+
+<div class="container-fluid py-3">
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-success bg-opacity-15 text-success px-3 py-1 rounded-pill fw-bold mb-2 border border-success border-opacity-25">
+                <i class="bi bi-check-circle-fill me-1"></i> Admin Completed Recoveries
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Paid EMI Collections Log</h2>
+            <p class="text-muted mb-0">Audit trail of all successfully settled EMI installments.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="EMI" asp-action="Generate" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Generate EMI Schedule
+            </a>
+            <a asp-controller="EMI" asp-action="Pending" class="btn btn-outline-warning rounded-pill px-3 font-semibold">
+                <i class="bi bi-hourglass-split me-1"></i> Pending Queue
+            </a>
+            <a asp-controller="EMI" asp-action="Overdue" class="btn btn-outline-danger rounded-pill px-3 font-semibold">
+                <i class="bi bi-exclamation-triangle me-1"></i> Overdue List
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-success bg-opacity-15 text-success rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-shield-check fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Cleared Installments</div>
+                        <div class="fw-extrabold text-dark fs-4">@totalCount</div>
+                        <small class="text-success font-semibold fs-8"><i class="bi bi-check2-all me-1"></i>Full Settlement</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Capital Recovered</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalPaidAmount.ToString("N2")</div>
+                        <small class="text-emerald font-semibold fs-8"><i class="bi bi-graph-up-arrow me-1"></i>Funds In Bank Account</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-primary bg-opacity-15 text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-graph-up-arrow fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Interest Revenue</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalInterestEarned.ToString("N2")</div>
+                        <small class="text-primary font-semibold fs-8"><i class="bi bi-percent me-1"></i>Earned Profit Margin</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table Card -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Settled Installments Log</h5>
+                <span class="badge bg-success bg-opacity-10 text-success rounded-pill font-mono px-3">@totalCount Settled</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 320px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="paidSearchInput" onkeyup="filterPaidTable()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search App, Customer, Date...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="paidTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">Application</th>
+                        <th>Customer ID</th>
+                        <th>EMI #</th>
+                        <th>Due Date</th>
+                        <th>Paid Date</th>
+                        <th>Paid Amount</th>
+                        <th>Principal</th>
+                        <th>Interest</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <a asp-controller="EMI" asp-action="Index" asp-route-applicationId="@item.ApplicationId" class="fw-bold font-monospace text-emerald">#LND-@item.ApplicationId</a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border font-mono">#CUST-@item.CustomerId</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-dark bg-opacity-10 text-dark font-monospace">Installment #@item.EMINumber</span>
+                                </td>
+                                <td>
+                                    <div class="text-muted fs-7">@item.DueDate.ToString("dd MMM yyyy")</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-7">
+                                        <i class="bi bi-calendar-check text-success me-1"></i>
+                                        @(item.PaymentDate.HasValue ? item.PaymentDate.Value.ToString("dd MMM yyyy") : "-")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-extrabold text-success font-mono fs-6">₹@item.PaidAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="text-dark font-mono fs-7">₹@item.PrincipalAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted font-mono fs-7">₹@item.InterestAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-15 text-success border border-success rounded-pill px-3 py-1 fw-bold fs-8">
+                                        Settled
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-controller="EMI" asp-action="Details" asp-route-id="@item.EMIId" class="btn btn-sm btn-outline-emerald rounded-pill px-3 font-semibold">
+                                        <i class="bi bi-receipt me-1"></i> Receipt / Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-inbox fs-1"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Paid EMIs Logged</h5>
+                                <p class="text-muted mb-0">No completed EMI payment records found in the database.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterPaidTable() {
+            var input = document.getElementById("paidSearchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("paidTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

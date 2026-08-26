@@ -98,9 +98,26 @@
                     <span class="badge bg-emerald ms-auto">Registry</span>
                 </a>
 
-                <a class="sidebar-nav-link" href="#analytics">
-                    <i class="bi bi-graph-up-arrow"></i>
-                    <span>EMI & Credit Analytics</span>
+                <a class="sidebar-nav-link @(currentController == "EMI" && (currentAction == "Index" || currentAction == "Pending") ? "active" : "")" asp-controller="EMI" asp-action="Pending">
+                    <i class="bi bi-calculator-fill text-emerald"></i>
+                    <span>EMI Schedules</span>
+                    <span class="badge bg-emerald ms-auto">Active</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "EMI" && currentAction == "Pending" ? "active" : "")" asp-controller="EMI" asp-action="Pending">
+                    <i class="bi bi-hourglass-split text-warning"></i>
+                    <span>Pending EMIs</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "EMI" && currentAction == "Paid" ? "active" : "")" asp-controller="EMI" asp-action="Paid">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <span>Paid EMIs</span>
+                </a>
+
+                <a class="sidebar-nav-link @(currentController == "EMI" && currentAction == "Overdue" ? "active" : "")" asp-controller="EMI" asp-action="Overdue">
+                    <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                    <span>Overdue EMIs</span>
+                    <span class="badge bg-danger ms-auto">Alert</span>
                 </a>
 
                 <div class="nav-section-title mt-4">SYSTEM & PUBLIC</div>

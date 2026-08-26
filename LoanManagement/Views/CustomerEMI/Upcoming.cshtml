@@ -1,0 +1,179 @@
+@model IEnumerable<LoanManagement.Models.EMISchedule>
+@{
+    ViewData["Title"] = "Upcoming EMIs";
+    Layout = "_Layout";
+
+    int upcomingCount = Model != null ? Model.Count() : 0;
+    decimal upcomingTotalAmount = Model != null && Model.Any() ? Model.Sum(x => x.EMIAmount) : 0;
+    var nextDueItem = Model != null && Model.Any() ? Model.OrderBy(x => x.DueDate).FirstOrDefault() : null;
+}
+
+<div class="container py-4">
+    <!-- Hero Header -->
+    <div class="card border-0 rounded-4 shadow-lg mb-4 text-white overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0284c7 100%);">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-info bg-opacity-20 text-info mb-3 border border-info border-opacity-25 small fw-semibold">
+                        <i class="bi bi-alarm"></i> Upcoming Repayment Deadlines
+                    </div>
+                    <h1 class="display-6 fw-800 text-white mb-2">Upcoming EMI Installments</h1>
+                    <p class="text-white-50 lead fs-6 mb-4">
+                        Review your upcoming scheduled EMI payments due in the current and future billing cycles.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="CustomerEMI" asp-action="Index" class="btn btn-outline-light rounded-pill px-4 font-semibold">
+                            <i class="bi bi-grid me-1"></i> All Installments
+                        </a>
+                        <a asp-controller="CustomerEMI" asp-action="History" class="btn btn-success rounded-pill px-4 font-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Paid History
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 backdrop-blur d-inline-block text-start w-100" style="max-width: 280px;">
+                        <div class="text-white-50 fs-8 text-uppercase font-semibold">Upcoming Total Amount</div>
+                        <div class="display-6 fw-extrabold text-info font-mono">₹@upcomingTotalAmount.ToString("N0")</div>
+                        <div class="text-white-50 fs-8"><i class="bi bi-calendar-event me-1 text-info"></i> Next Due: @(nextDueItem != null ? nextDueItem.DueDate.ToString("dd MMM yyyy") : "None")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-controller="CustomerEMI" asp-action="Index" class="btn btn-outline-dark rounded-pill px-4 font-semibold">
+            <i class="bi bi-grid me-1"></i> All Installments
+        </a>
+        <a asp-controller="CustomerEMI" asp-action="Upcoming" class="btn btn-info text-white rounded-pill px-4 font-bold shadow-sm">
+            <i class="bi bi-alarm-fill me-1"></i> Upcoming (@upcomingCount)
+        </a>
+        <a asp-controller="CustomerEMI" asp-action="Pending" class="btn btn-outline-warning text-dark rounded-pill px-4 font-semibold">
+            <i class="bi bi-hourglass-split me-1"></i> Pending
+        </a>
+        <a asp-controller="CustomerEMI" asp-action="Overdue" class="btn btn-outline-danger rounded-pill px-4 font-semibold">
+            <i class="bi bi-exclamation-triangle me-1"></i> Overdue
+        </a>
+        <a asp-controller="CustomerEMI" asp-action="History" class="btn btn-outline-success rounded-pill px-4 font-semibold">
+            <i class="bi bi-check-circle me-1"></i> Paid History
+        </a>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history text-info fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Upcoming EMI Installments Schedule</h5>
+                <span class="badge bg-info bg-opacity-15 text-info rounded-pill font-mono px-3">@upcomingCount Upcoming</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="upcomingEmiSearch" onkeyup="filterUpcomingEmiTable()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search App #, date...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="upcomingEmiTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">EMI #</th>
+                        <th>Application Ref</th>
+                        <th>Due Date</th>
+                        <th>Monthly EMI</th>
+                        <th>Principal</th>
+                        <th>Interest</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            int daysLeft = (item.DueDate - DateTime.Today).Days;
+
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge bg-dark bg-opacity-10 text-dark font-monospace px-3 py-1">Installment #@item.EMINumber</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold font-monospace text-emerald">#LND-@item.ApplicationId</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-7">
+                                        @item.DueDate.ToString("dd MMM yyyy")
+                                        @if (daysLeft <= 5)
+                                        {
+                                            <span class="badge bg-warning text-dark ms-1 fs-8">Due in @daysLeft days</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-extrabold text-info font-mono fs-6">₹@item.EMIAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="text-dark font-mono fs-7">₹@item.PrincipalAmount.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted font-mono fs-7">₹@item.InterestAmount.ToString("N2")</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge bg-info bg-opacity-20 text-info border border-info rounded-pill px-3 py-1 fw-bold fs-8">
+                                        Upcoming
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                        <a asp-controller="CustomerEMI" asp-action="Details" asp-route-id="@item.EMIId" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-semibold fs-8">
+                                            <i class="bi bi-eye me-1"></i> Details
+                                        </a>
+                                        <a asp-controller="CustomerPayment" asp-action="MakePayment" asp-route-id="@item.EMIId" class="btn btn-sm btn-emerald text-white rounded-pill px-3 py-1 font-bold fs-8 shadow-sm">
+                                            <i class="bi bi-credit-card-fill me-1"></i> Pay
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-calendar-check fs-1 text-info"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Upcoming EMIs Found</h5>
+                                <p class="text-muted mb-0">You have no pending installments due in future billing cycles.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterUpcomingEmiTable() {
+            var input = document.getElementById("upcomingEmiSearch");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("upcomingEmiTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

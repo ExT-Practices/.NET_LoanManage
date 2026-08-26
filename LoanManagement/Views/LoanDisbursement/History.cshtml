@@ -1,0 +1,227 @@
+@model IEnumerable<LoanManagement.Models.LoanDisbursement>
+@{
+    ViewData["Title"] = "Disbursement History";
+    Layout = "_AdminLayout";
+
+    int appId = ViewBag.ApplicationId != null ? (int)ViewBag.ApplicationId : 0;
+    decimal totalDisbursed = Model != null && Model.Any() ? Model.Sum(x => x.DisbursementAmount) : 0;
+    int recordCount = Model != null ? Model.Count() : 0;
+    var latestRecord = Model != null ? Model.FirstOrDefault() : null;
+}
+
+<div class="container-fluid py-3">
+    <!-- Header Banner -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="badge bg-emerald bg-opacity-15 text-emerald px-3 py-1 rounded-pill fw-bold mb-2 border border-emerald border-opacity-25">
+                <i class="bi bi-clock-history me-1"></i> Application Audit Trail
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Disbursement History</h2>
+            <p class="text-muted mb-0">Complete historical payout log for Application <span class="font-monospace text-emerald fw-bold">#LND-@appId</span>.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="LoanDisbursement" asp-action="Create" asp-route-id="@appId" class="btn btn-emerald rounded-pill px-4 font-bold shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> New Disbursement
+            </a>
+            <a asp-controller="LoanDisbursement" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 font-semibold">
+                <i class="bi bi-arrow-left me-1"></i> All Disbursements
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-emerald bg-opacity-15 text-emerald rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Disbursed Sum</div>
+                        <div class="fw-extrabold text-dark fs-4">₹@totalDisbursed.ToString("N2")</div>
+                        <small class="text-emerald font-semibold fs-8"><i class="bi bi-check2-circle me-1"></i>Cumulative Releases</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-primary bg-opacity-15 text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-card-checklist fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Total Transactions</div>
+                        <div class="fw-extrabold text-dark fs-4">@recordCount</div>
+                        <small class="text-primary font-semibold fs-8"><i class="bi bi-layers me-1"></i>Payout Records</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg bg-info bg-opacity-15 text-info rounded-4 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-calendar2-check fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted fs-7 text-uppercase font-semibold">Latest Transfer Date</div>
+                        <div class="fw-extrabold text-dark fs-5">
+                            @(latestRecord != null ? latestRecord.DisbursementDate.ToString("dd MMM yyyy") : "N/A")
+                        </div>
+                        <small class="text-info font-semibold fs-8"><i class="bi bi-clock me-1"></i>Most Recent Entry</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="p-3 p-lg-4 border-bottom bg-light bg-opacity-50 rounded-top-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-journal-text text-emerald fs-4"></i>
+                <h5 class="fw-bold text-dark mb-0">Transaction Audit History</h5>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill font-mono px-3">Application #LND-@appId</span>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="historySearchInput" onkeyup="filterHistoryTable()" class="form-control border-start-0 rounded-end-pill ps-0" placeholder="Search Ref, Mode, Account...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="historyTable">
+                <thead class="bg-light">
+                    <tr class="text-muted fs-7 text-uppercase font-semibold">
+                        <th class="ps-4">Disbursement Ref</th>
+                        <th>Approved Amount</th>
+                        <th>Disbursed Amount</th>
+                        <th>Payout Mode</th>
+                        <th>Account Details</th>
+                        <th>Transaction Ref</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            string statusClass = "bg-warning bg-opacity-15 text-warning border-warning";
+                            if (item.Status == "Completed" || item.Status == "Disbursed" || item.Status == "Success" || item.Status == "Approved")
+                            {
+                                statusClass = "bg-success bg-opacity-15 text-success border-success";
+                            }
+                            else if (item.Status == "Failed" || item.Status == "Rejected")
+                            {
+                                statusClass = "bg-danger bg-opacity-15 text-danger border-danger";
+                            }
+
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="fw-bold font-monospace text-emerald">#DSB-@item.DisbursementId</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted font-mono">₹@item.ApprovedLoanAmount.ToString("N0")</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-dark font-mono fs-6">₹@item.DisbursementAmount.ToString("N0")</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border rounded-pill px-3 py-1 font-semibold">
+                                        <i class="bi bi-bank me-1 text-emerald"></i> @(string.IsNullOrEmpty(item.DisbursementMode) ? "Bank Transfer" : item.DisbursementMode)
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.AccountNumber))
+                                    {
+                                        <span class="font-monospace fs-7 text-dark"><i class="bi bi-credit-card me-1 text-muted"></i>@item.AccountNumber</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fs-7 font-italic">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.TransactionReference))
+                                    {
+                                        <span class="badge bg-dark bg-opacity-10 text-dark font-monospace fs-7 border px-2 py-1">@item.TransactionReference</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted border fs-8">Pending Ref</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fs-7 font-semibold text-dark">@item.DisbursementDate.ToString("dd MMM yyyy")</div>
+                                    <div class="fs-8 text-muted">@item.DisbursementDate.ToString("hh:mm tt")</div>
+                                </td>
+                                <td>
+                                    <span class="badge @statusClass border rounded-pill px-3 py-1 fw-bold fs-7">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="fs-7 text-secondary text-truncate d-inline-block" style="max-width: 150px;" title="@item.Remarks">
+                                        @(string.IsNullOrEmpty(item.Remarks) ? "-" : item.Remarks)
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a asp-controller="LoanDisbursement" asp-action="Details" asp-route-id="@item.DisbursementId" class="btn btn-sm btn-outline-emerald rounded-circle p-2" title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-controller="LoanDisbursement" asp-action="Update" asp-route-id="@item.DisbursementId" class="btn btn-sm btn-outline-primary rounded-circle p-2" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-5">
+                                <div class="avatar-xl bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="bi bi-clock-history fs-1"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">No Disbursement History Found</h5>
+                                <p class="text-muted mb-0">No capital transfer records have been logged for Application #LND-@appId.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterHistoryTable() {
+            var input = document.getElementById("historySearchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("historyTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].innerText || tr[i].textContent;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

@@ -1,0 +1,90 @@
+@model LoanManagement.Models.LoanPayment
+@{
+    ViewData["Title"] = "Add Collection Remark #" + Model.PaymentId;
+    Layout = "_LoanOfficerLayout";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Breadcrumb Navigation -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="LoanOfficer" asp-action="Index">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="CollectionPayment" asp-action="Index">Collection Payments</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Add Remark</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                <div class="card-header border-0 text-white p-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-1 font-mono fs-8">
+                            <i class="bi bi-chat-left-text me-1"></i> Officer Servicing Note
+                        </span>
+                        <span class="text-white-50 fs-8 font-monospace">#PAY-@Model.PaymentId</span>
+                    </div>
+                    <h4 class="fw-extrabold text-white mb-0">Append Collection Remark</h4>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- Summary Info Box -->
+                    <div class="p-3 bg-light rounded-4 mb-4 border d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted fs-8 d-block">Loan Application:</span>
+                            <span class="fw-bold text-emerald font-monospace">#LND-@Model.ApplicationId</span>
+                        </div>
+                        <div>
+                            <span class="text-muted fs-8 d-block">Payment Ref:</span>
+                            <span class="fw-bold text-dark font-monospace">#PAY-@Model.PaymentId</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted fs-8 d-block">Amount:</span>
+                            <span class="fw-extrabold text-dark font-mono fs-6">₹@Model.PaymentAmount.ToString("N2")</span>
+                        </div>
+                    </div>
+
+                    <form asp-controller="CollectionPayment" asp-action="AddRemark" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="paymentId" value="@Model.PaymentId" />
+
+                        <!-- Existing Remarks Warning if present -->
+                        @if (!string.IsNullOrEmpty(Model.Remarks))
+                        {
+                            <div class="alert alert-light border rounded-3 mb-3 fs-8">
+                                <strong>Existing Remark:</strong>
+                                <p class="mb-0 text-muted">@Model.Remarks</p>
+                            </div>
+                        }
+
+                        <!-- Remark Textarea -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">
+                                Collection Remarks & Notes <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="remarks" 
+                                      class="form-control" 
+                                      rows="5" 
+                                      required 
+                                      placeholder="Enter collection officer notes, borrower follow-up details, or verification comments...">@Model.Remarks</textarea>
+                            <small class="text-muted fs-8">Remarks will be saved to the payment audit trail.</small>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-emerald btn-lg font-bold py-3 text-white shadow-sm rounded-3">
+                                <i class="bi bi-floppy me-1"></i> Save Collection Remark
+                            </button>
+                            <a asp-controller="CollectionPayment" asp-action="Details" asp-route-id="@Model.PaymentId" class="btn btn-outline-secondary py-2 rounded-3 text-center">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
